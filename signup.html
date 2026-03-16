@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Careerly — Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface-2: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0eff5;
+      --muted: #7a7990;
+      --accent: #f5a623;
+      --accent-glow: rgba(245,166,35,0.18);
+      --accent-soft: rgba(245,166,35,0.09);
+      --accent-border: rgba(245,166,35,0.4);
+      --blue: #5b6ef5;
+      --teal: #28c7a0;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Ubuntu', sans-serif; overflow-x: hidden; }
+
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    .blob { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0; animation: drift 18s ease-in-out infinite alternate; }
+    .blob-1 { width: 460px; height: 460px; background: var(--accent-glow); top: -120px; right: -80px; }
+    .blob-2 { width: 320px; height: 320px; background: rgba(91,110,245,0.1); bottom: -80px; left: -60px; animation-duration: 22s; animation-delay: -7s; }
+    .blob-3 { width: 200px; height: 200px; background: rgba(40,199,160,0.08); top: 40%; left: 30%; animation-duration: 14s; animation-delay: -3s; }
+    @keyframes drift { from{transform:translate(0,0) scale(1);} to{transform:translate(25px,20px) scale(1.07);} }
+
+    .page {
+      position: relative; z-index: 1; min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left form panel ── */
+    .left-panel {
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 48px 56px;
+      animation: slideUp 0.7s 0.05s cubic-bezier(0.34,1.3,0.64,1) both;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+    .form-box { width: 100%; max-width: 440px; }
+
+    /* Logo on mobile / top */
+    .mobile-logo { display: none; font-family: 'Ubuntu', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; align-items: center; gap: 9px; margin-bottom: 32px; }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(0.7);} }
+
+    .form-title { font-family: 'Ubuntu', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+    .form-title em { font-style: normal; color: var(--accent); }
+    .form-sub { color: var(--muted); font-size: 0.87rem; font-weight: 300; margin-bottom: 32px; }
+    .form-sub a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .form-sub a:hover { text-decoration: underline; }
+
+    /* Step pills */
+    .step-pills { display: flex; gap: 6px; margin-bottom: 28px; }
+    .step-pill { flex: 1; height: 3px; border-radius: 100px; background: rgba(255,255,255,0.06); transition: background 0.4s; }
+    .step-pill.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+
+    /* Fields */
+    .fields { display: flex; flex-direction: column; gap: 16px; margin-bottom: 22px; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field-label {
+      font-family: 'Ubuntu', sans-serif; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .label-badge {
+      font-size: 0.6rem; padding: 2px 7px; border-radius: 100px;
+      background: rgba(245,166,35,0.1); color: var(--accent);
+      border: 1px solid rgba(245,166,35,0.2); font-weight: 600; letter-spacing: 0.08em;
+    }
+
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; pointer-events: none; opacity: 0.45; transition: opacity 0.2s; }
+    .field:focus-within .input-icon { opacity: 1; }
+
+    input, select {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 13px 14px 13px 42px;
+      font-family: 'Ubuntu', sans-serif; font-size: 0.92rem; color: var(--text);
+      outline: none; transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      appearance: none; -webkit-appearance: none;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus, select:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px rgba(245,166,35,0.1), 0 4px 20px rgba(245,166,35,0.07); background: #141410; }
+
+    /* Select arrow */
+    .select-arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; color: var(--muted); pointer-events: none; transition: color 0.2s; }
+    .field:focus-within .select-arrow { color: var(--accent); }
+    select option { background: #16161f; color: var(--text); }
+
+    /* Password specific */
+    .password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 0.95rem; opacity: 0.4; transition: opacity 0.2s; color: var(--text); padding: 4px; }
+    .password-toggle:hover { opacity: 0.9; }
+
+    /* Password strength */
+    .strength-row { display: flex; gap: 5px; margin-top: 8px; }
+    .strength-seg { flex: 1; height: 3px; border-radius: 100px; background: rgba(255,255,255,0.06); transition: background 0.3s; }
+    .strength-label { font-size: 0.7rem; color: var(--muted); margin-top: 5px; transition: color 0.3s; }
+
+    /* Terms */
+    .terms-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
+    .terms-check { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); appearance: none; -webkit-appearance: none; cursor: pointer; flex-shrink: 0; margin-top: 2px; transition: all 0.2s; position: relative; }
+    .terms-check:checked { background: var(--accent); border-color: var(--accent); }
+    .terms-check:checked::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #0a0a0f; font-weight: 700; }
+    .terms-text { font-size: 0.82rem; color: var(--muted); line-height: 1.5; font-weight: 300; }
+    .terms-text a { color: var(--accent); text-decoration: none; }
+    .terms-text a:hover { text-decoration: underline; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%; padding: 15px; border-radius: 14px; border: none; cursor: pointer;
+      background: var(--accent); color: #0a0a0f;
+      font-family: 'Ubuntu', sans-serif; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      box-shadow: 0 6px 28px rgba(245,166,35,0.35);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s, gap 0.2s, opacity 0.2s;
+      position: relative; overflow: hidden; margin-bottom: 22px;
+    }
+    .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+    .submit-btn:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(245,166,35,0.5); gap: 13px; }
+    .submit-btn::after { content: ''; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transition: left 0.5s; }
+    .submit-btn:not(:disabled):hover::after { left: 160%; }
+
+    .login-row { text-align: center; font-size: 0.85rem; color: var(--muted); }
+    .login-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .login-row a:hover { text-decoration: underline; }
+
+    .api-error { font-size: 0.8rem; color: #f55050; margin-bottom: 12px; padding: 10px 14px; background: rgba(245,80,80,0.08); border: 1px solid rgba(245,80,80,0.25); border-radius: 10px; display: none; }
+    .api-error.show { display: block; }
+
+    /* Error */
+    input.error, select.error { border-color: rgba(245,80,80,0.5); box-shadow: 0 0 0 3px rgba(245,80,80,0.08); }
+    .error-msg { font-size: 0.73rem; color: #f55050; margin-top: 3px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* ── Right info panel ── */
+    .right-panel {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 48px; border-left: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      animation: fadeIn 0.7s ease both;
+    }
+    @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+    .right-panel::before {
+      content: ''; position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(245,166,35,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .panel-logo { font-family: 'Ubuntu', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+
+    .panel-content { position: relative; z-index: 1; }
+    .panel-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-soft);
+      border: 1px solid rgba(245,166,35,0.2); padding: 6px 14px; border-radius: 100px;
+      margin-bottom: 26px;
+    }
+    .panel-eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+    .panel-heading { font-family: 'Ubuntu', sans-serif; font-size: clamp(1.8rem, 3vw, 2.7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 18px; }
+    .panel-heading em { font-style: normal; color: var(--accent); }
+    .panel-sub { color: var(--muted); font-size: 0.92rem; line-height: 1.7; font-weight: 300; max-width: 340px; margin-bottom: 44px; }
+
+    /* Stats grid */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 36px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 18px;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(245,166,35,0.2); }
+    .stat-num { font-family: 'Ubuntu', sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; color: var(--accent); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 300; margin-top: 4px; }
+
+    /* Testimonial */
+    .testimonial {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px 22px; position: relative;
+    }
+    .testimonial::before { content: '"'; font-family: 'Ubuntu', sans-serif; font-size: 3rem; font-weight: 800; color: var(--accent); opacity: 0.3; position: absolute; top: 12px; left: 20px; line-height: 1; }
+    .testimonial-text { font-size: 0.88rem; color: #c8c6d8; line-height: 1.65; font-weight: 300; padding-top: 10px; margin-bottom: 16px; font-style: italic; }
+    .testimonial-author { display: flex; align-items: center; gap: 10px; }
+    .author-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #ffd47a); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: #0a0a0f; font-family: 'Ubuntu', sans-serif; }
+    .author-info { display: flex; flex-direction: column; }
+    .author-name { font-family: 'Ubuntu', sans-serif; font-size: 0.82rem; font-weight: 700; }
+    .author-role { font-size: 0.72rem; color: var(--muted); font-weight: 300; }
+
+    .panel-footer { font-size: 0.75rem; color: var(--muted); position: relative; z-index: 1; }
+
+    @media(max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .right-panel { display: none; }
+      .left-panel { padding: 40px 24px; min-height: 100vh; }
+      .mobile-logo { display: flex; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="page">
+
+    <!-- Left: Form -->
+    <div class="left-panel">
+      <div class="form-box">
+
+        <div class="mobile-logo"><div class="logo-dot"></div>Careerly</div>
+
+        <div class="form-title">Create an <em>account</em></div>
+        <p class="form-sub">Already have one? <a href="login (2).html" id="loginLink">Sign in instead →</a></p>
+
+        <div class="api-error" id="apiError"></div>
+
+        <!-- Progress pills -->
+        <div class="step-pills">
+          <div class="step-pill active"></div>
+          <div class="step-pill active"></div>
+          <div class="step-pill active"></div>
+          <div class="step-pill"></div>
+        </div>
+
+        <div class="fields">
+
+          <!-- Name row -->
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="firstName">First Name</label>
+              <div class="input-wrap">
+                <span class="input-icon">✏️</span>
+                <input type="text" id="firstName" placeholder="Jane" autocomplete="given-name"/>
+              </div>
+              <span class="error-msg" id="err-firstName">Required.</span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lastName">Last Name</label>
+              <div class="input-wrap">
+                <span class="input-icon">✏️</span>
+                <input type="text" id="lastName" placeholder="Smith" autocomplete="family-name"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div class="field">
+            <label class="field-label" for="username">Username</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="username" placeholder="Choose a username" autocomplete="username"/>
+            </div>
+            <span class="error-msg" id="err-username">Please choose a username.</span>
+          </div>
+
+          <!-- Email -->
+          <div class="field">
+            <label class="field-label" for="email">Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">📧</span>
+              <input type="email" id="email" placeholder="jane@example.com" autocomplete="email"/>
+            </div>
+            <span class="error-msg" id="err-email">Please enter a valid email.</span>
+          </div>
+
+          <!-- Password -->
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password"/>
+              <button class="password-toggle" id="togglePass" type="button">👁️</button>
+            </div>
+            <div class="strength-row" id="strengthRow">
+              <div class="strength-seg" id="s1"></div>
+              <div class="strength-seg" id="s2"></div>
+              <div class="strength-seg" id="s3"></div>
+              <div class="strength-seg" id="s4"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel"></div>
+            <span class="error-msg" id="err-password">Password must be at least 8 characters.</span>
+          </div>
+
+        </div>
+
+        <!-- Terms -->
+        <div class="terms-row">
+          <input type="checkbox" class="terms-check" id="terms"/>
+          <label class="terms-text" for="terms">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I'm happy to receive career tips and product updates.
+          </label>
+        </div>
+
+        <button class="submit-btn" id="signupBtn" type="button" disabled>
+          Create Account <span>→</span>
+        </button>
+
+        <div class="login-row">Already have an account? <a href="login (2).html" id="loginLink2">Sign in</a></div>
+
+      </div>
+    </div>
+
+    <!-- Right: Info panel -->
+    <div class="right-panel">
+      <div class="panel-logo"><div class="logo-dot"></div>Careerly</div>
+
+      <div class="panel-content">
+        <div class="panel-eyebrow"><span></span>Join thousands of job seekers</div>
+        <div class="panel-heading">Start landing<br><em>better jobs</em><br>today.</div>
+        <p class="panel-sub">Careerly gives you the AI tools to stand out — from a polished CV to interview-ready confidence.</p>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-num">94%</div>
+            <div class="stat-label">of users improved their CV score in the first session</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">3×</div>
+            <div class="stat-label">more interview callbacks after using Careerly</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">12k+</div>
+            <div class="stat-label">mock interviews completed this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">Free</div>
+            <div class="stat-label">to get started — no credit card required</div>
+          </div>
+        </div>
+
+        <div class="testimonial">
+          <p class="testimonial-text">Careerly helped me completely rewrite my CV and practice for my dream role. I got an offer within 3 weeks of signing up.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AS</div>
+            <div class="author-info">
+              <div class="author-name">Ayesha S.</div>
+              <div class="author-role">Hired as ML Engineer · Google</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">© 2026 Careerly · AI-Powered Career Suite</div>
+    </div>
+
+  </div>
+
+  <script>
+    // Password toggle
+    const passInput = document.getElementById('password');
+    document.getElementById('togglePass').addEventListener('click', function() {
+      const hidden = passInput.type === 'password';
+      passInput.type = hidden ? 'text' : 'password';
+      this.textContent = hidden ? '🙈' : '👁️';
+    });
+
+    // Password strength
+    passInput.addEventListener('input', () => {
+      const v = passInput.value;
+      const segs = [document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3'), document.getElementById('s4')];
+      const label = document.getElementById('strengthLabel');
+      let strength = 0;
+      if (v.length >= 8) strength++;
+      if (/[A-Z]/.test(v)) strength++;
+      if (/[0-9]/.test(v)) strength++;
+      if (/[^A-Za-z0-9]/.test(v)) strength++;
+
+      const colors = ['#f55050', '#f5a623', '#5b6ef5', '#28c7a0'];
+      const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+      segs.forEach((s, i) => {
+        s.style.background = i < strength ? colors[strength - 1] : 'rgba(255,255,255,0.06)';
+      });
+      label.textContent = v.length > 0 ? labels[strength - 1] || '' : '';
+      label.style.color = v.length > 0 ? colors[strength - 1] : 'var(--muted)';
+      checkBtn();
+    });
+
+    // Terms checkbox enables button
+    document.getElementById('terms').addEventListener('change', checkBtn);
+
+    function checkBtn() {
+      const terms = document.getElementById('terms').checked;
+      const pass  = document.getElementById('password').value.length >= 8;
+      const user  = document.getElementById('username').value.trim().length > 0;
+      const email = document.getElementById('email').value.trim().length > 0;
+      document.getElementById('signupBtn').disabled = !(terms && pass && user && email);
+    }
+
+    ['username','email','password'].forEach(id => {
+      document.getElementById(id).addEventListener('input', checkBtn);
+    });
+
+    const signupBtn = document.getElementById('signupBtn');
+    const apiError = document.getElementById('apiError');
+    const API_BASE = (window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+    const LOGIN_URL = (window.location.port === '5000') ? '/login' : 'login (2).html';
+    document.getElementById('loginLink').href = LOGIN_URL;
+    if (document.getElementById('loginLink2')) document.getElementById('loginLink2').href = LOGIN_URL;
+
+    // Validation on submit, then POST to API
+    signupBtn.addEventListener('click', async () => {
+      let valid = true;
+      const checks = [
+        { id: 'firstName', errId: 'err-firstName', test: v => v.trim().length > 0 },
+        { id: 'username',  errId: 'err-username',  test: v => v.trim().length > 0 },
+        { id: 'email',     errId: 'err-email',     test: v => /\S+@\S+\.\S+/.test(v) },
+        { id: 'password',  errId: 'err-password',  test: v => v.length >= 8 },
+      ];
+      apiError.classList.remove('show');
+      apiError.textContent = '';
+      checks.forEach(({ id, errId, test }) => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(errId);
+        if (!test(el.value)) {
+          el.classList.add('error'); err.classList.add('show'); valid = false;
+        } else {
+          el.classList.remove('error'); err.classList.remove('show');
+        }
+      });
+      if (!valid) return;
+
+      if (!document.getElementById('terms').checked) {
+        apiError.textContent = 'Please agree to the Terms of Service and Privacy Policy.';
+        apiError.classList.add('show');
+        return;
+      }
+
+      signupBtn.disabled = true;
+      signupBtn.innerHTML = 'Creating account&hellip; <span>→</span>';
+      try {
+        const res = await fetch(API_BASE + '/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            first_name: document.getElementById('firstName').value.trim(),
+            last_name:  document.getElementById('lastName').value.trim(),
+            username:   document.getElementById('username').value.trim(),
+            email:      document.getElementById('email').value.trim(),
+            password:   document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = LOGIN_URL;
+        } else {
+          apiError.textContent = data.error || 'Signup failed.';
+          apiError.classList.add('show');
+        }
+      } catch (e) {
+        apiError.textContent = 'Cannot reach server. Is the app running?';
+        apiError.classList.add('show');
+      } finally {
+        signupBtn.disabled = false;
+        signupBtn.innerHTML = 'Create Account <span>→</span>';
+      }
+    });
+
+    // Clear errors on input
+    ['firstName','username','email','password'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', function() {
+        this.classList.remove('error');
+        const err = document.getElementById(`err-${id}`);
+        if (err) err.classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>

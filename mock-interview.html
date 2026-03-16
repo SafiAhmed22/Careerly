@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Careerly — Mock Interview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface-2: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0eff5;
+      --muted: #7a7990;
+      --accent-gold: #f5a623;
+      --accent-blue: #5b6ef5;
+      --accent-teal: #28c7a0;
+      --glow-gold: rgba(245,166,35,0.2);
+      --glow-blue: rgba(91,110,245,0.2);
+      --glow-teal: rgba(40,199,160,0.2);
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Ubuntu', sans-serif; overflow-x: hidden; }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .blob { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; animation: drift 14s ease-in-out infinite alternate; }
+    .blob-1 { width: 400px; height: 400px; background: var(--glow-gold); top: -80px; right: -60px; animation-duration: 16s; }
+    .blob-2 { width: 320px; height: 320px; background: var(--glow-teal); bottom: -60px; left: -40px; animation-duration: 20s; animation-delay: -8s; }
+    .blob-3 { width: 260px; height: 260px; background: var(--glow-blue); top: 40%; left: 40%; animation-duration: 12s; animation-delay: -4s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px,25px) scale(1.1); }
+    }
+
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Header ── */
+    header {
+      padding: 24px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo { font-family: 'Ubuntu', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(0.75);} }
+
+    .back-btn {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: var(--muted); font-weight: 400;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 8px 18px; border-radius: 100px; cursor: pointer;
+      text-decoration: none; transition: color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .back-btn:hover { color: var(--text); background: rgba(255,255,255,0.07); transform: translateX(-3px); }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center; padding: 64px 24px 40px;
+      animation: fadeUp 0.7s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent-gold); background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.22); padding: 6px 16px; border-radius: 100px;
+      margin-bottom: 22px;
+    }
+    .hero-tag span { width:6px;height:6px;border-radius:50%;background:var(--accent-gold);display:inline-block; }
+
+    h1 { font-family: 'Ubuntu', sans-serif; font-size: clamp(2rem,5vw,3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 16px; }
+    h1 em { font-style: normal; color: var(--accent-gold); }
+
+    .hero-sub { color: var(--muted); font-size: 1rem; max-width: 440px; margin: 0 auto; line-height: 1.7; font-weight: 300; }
+
+    /* ── Step indicator ── */
+    .steps {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 32px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .step { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; font-family: 'Ubuntu', sans-serif; }
+    .step.active .step-dot { background: var(--accent-gold); color: #0a0a0f; box-shadow: 0 0 16px rgba(245,166,35,0.4); }
+    .step.done .step-dot { background: rgba(255,255,255,0.08); color: var(--muted); }
+    .step.upcoming .step-dot { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+    .step.active { color: var(--text); }
+    .step-line { width: 36px; height: 1px; background: var(--border); }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; padding: 20px 48px 64px;
+      max-width: 1100px; margin: 0 auto; width: 100%;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .card {
+      position: relative; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 40px 32px 36px; cursor: pointer; overflow: hidden;
+      display: flex; flex-direction: column; gap: 24px;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s, box-shadow 0.3s;
+      text-decoration: none; color: inherit;
+    }
+    .card:hover { transform: translateY(-8px) scale(1.02); }
+
+    .card-text:hover  { border-color: rgba(91,110,245,0.45); box-shadow: 0 24px 64px rgba(91,110,245,0.18); }
+    .card-voice:hover { border-color: rgba(245,166,35,0.45); box-shadow: 0 24px 64px rgba(245,166,35,0.16); }
+    .card-webcam:hover{ border-color: rgba(40,199,160,0.45); box-shadow: 0 24px 64px rgba(40,199,160,0.15); }
+
+    /* Top accent line */
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 32px; right: 32px; height: 2px;
+      border-radius: 0 0 4px 4px; opacity: 0.5; transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card-text::before  { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+    .card-voice::before { background: linear-gradient(90deg, var(--accent-gold), transparent); }
+    .card-webcam::before{ background: linear-gradient(90deg, var(--accent-teal), transparent); }
+
+    /* Glow on hover */
+    .card::after {
+      content: ''; position: absolute; inset: 0; opacity: 0;
+      transition: opacity 0.4s; pointer-events: none; border-radius: inherit;
+    }
+    .card-text::after  { background: radial-gradient(ellipse at top left, rgba(91,110,245,0.06), transparent 70%); }
+    .card-voice::after { background: radial-gradient(ellipse at top left, rgba(245,166,35,0.05), transparent 70%); }
+    .card-webcam::after{ background: radial-gradient(ellipse at top left, rgba(40,199,160,0.05), transparent 70%); }
+    .card:hover::after { opacity: 1; }
+
+    /* Big icon area */
+    .icon-stage {
+      width: 100%; aspect-ratio: 1.6;
+      border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem; position: relative; overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .card:hover .icon-stage { transform: scale(1.03); }
+    .card-text  .icon-stage { background: rgba(91,110,245,0.08);  border: 1px solid rgba(91,110,245,0.15); }
+    .card-voice .icon-stage { background: rgba(245,166,35,0.07);  border: 1px solid rgba(245,166,35,0.15); }
+    .card-webcam .icon-stage{ background: rgba(40,199,160,0.07);  border: 1px solid rgba(40,199,160,0.15); }
+
+    /* Animated rings on icon stage */
+    .icon-stage .ring {
+      position: absolute; border-radius: 50%; opacity: 0; animation: ripple 3s ease-out infinite;
+    }
+    .card:hover .icon-stage .ring { opacity: 1; }
+    .card-text  .ring { border: 1px solid rgba(91,110,245,0.3); }
+    .card-voice .ring { border: 1px solid rgba(245,166,35,0.3); }
+    .card-webcam .ring{ border: 1px solid rgba(40,199,160,0.3); }
+    .ring-1 { width: 80px; height: 80px; animation-delay: 0s; }
+    .ring-2 { width: 120px; height: 120px; animation-delay: 0.6s; }
+    .ring-3 { width: 160px; height: 160px; animation-delay: 1.2s; }
+    @keyframes ripple {
+      0%   { transform: scale(0.8); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .icon-emoji { position: relative; z-index: 1; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); }
+
+    /* Mode badge */
+    .mode-badge {
+      position: absolute; top: 10px; right: 10px;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 100px;
+    }
+    .card-text  .mode-badge { background: rgba(91,110,245,0.2);  color: #8a9bff; border: 1px solid rgba(91,110,245,0.2); }
+    .card-voice .mode-badge { background: rgba(245,166,35,0.15); color: var(--accent-gold); border: 1px solid rgba(245,166,35,0.2); }
+    .card-webcam .mode-badge{ background: rgba(40,199,160,0.12); color: var(--accent-teal); border: 1px solid rgba(40,199,160,0.2); }
+
+    .card-body { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .card-number {
+      font-family: 'Ubuntu', sans-serif; font-size: 0.72rem;
+      font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .card-text  .card-number { color: var(--accent-blue); }
+    .card-voice .card-number { color: var(--accent-gold); }
+    .card-webcam .card-number { color: var(--accent-teal); }
+
+    .card-title { font-family: 'Ubuntu', sans-serif; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .card-desc  { color: var(--muted); font-size: 0.88rem; line-height: 1.65; font-weight: 300; }
+
+    /* Perks */
+    .perks { display: flex; flex-direction: column; gap: 8px; }
+    .perk {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: #c0bdd0; padding: 8px 12px;
+      background: rgba(255,255,255,0.03); border-radius: 8px;
+      border: 1px solid var(--border); transition: background 0.2s;
+    }
+    .card:hover .perk { background: rgba(255,255,255,0.05); }
+    .perk-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .card-text  .perk-dot { background: var(--accent-blue); }
+    .card-voice .perk-dot { background: var(--accent-gold); }
+    .card-webcam .perk-dot { background: var(--accent-teal); }
+
+    /* CTA */
+    .card-cta { margin-top: 4px; }
+    .cta-btn {
+      width: 100%; padding: 13px; border-radius: 12px;
+      font-family: 'Ubuntu', sans-serif; font-weight: 700; font-size: 0.9rem;
+      letter-spacing: 0.03em; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.25s, box-shadow 0.25s, gap 0.25s;
+    }
+    .cta-btn:hover { transform: translateY(-2px); gap: 12px; }
+    .card-text  .cta-btn { background: var(--accent-blue); color: #fff; box-shadow: 0 4px 20px rgba(91,110,245,0.35); }
+    .card-text  .cta-btn:hover { box-shadow: 0 8px 32px rgba(91,110,245,0.5); }
+    .card-voice .cta-btn { background: var(--accent-gold); color: #0a0a0f; box-shadow: 0 4px 20px rgba(245,166,35,0.3); }
+    .card-voice .cta-btn:hover { box-shadow: 0 8px 32px rgba(245,166,35,0.45); }
+    .card-webcam .cta-btn { background: var(--accent-teal); color: #0a0a0f; box-shadow: 0 4px 20px rgba(40,199,160,0.28); }
+    .card-webcam .cta-btn:hover { box-shadow: 0 8px 32px rgba(40,199,160,0.42); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: 1fr; padding: 16px 20px 48px; }
+      header { padding: 20px 24px; }
+      .hero { padding: 44px 20px 28px; }
+      .icon-stage { aspect-ratio: 2.2; }
+    }
+    @media (min-width: 901px) and (max-width: 1060px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .card-webcam { grid-column: 1 / -1; max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="page">
+    <header>
+      <a class="logo" href="#">
+        <div class="logo-dot"></div>
+        Careerly
+      </a>
+      <a class="back-btn" href="#" id="backHomeBtn">← Back to Home</a>
+    </header>
+
+    <section class="hero">
+      <div class="hero-tag"><span></span> Mock Interview</div>
+      <h1>Choose your<br><em>interview mode</em></h1>
+      <p class="hero-sub">Pick the format that matches how you want to practice. Each mode offers real-time AI feedback tailored to your role.</p>
+
+      <div class="steps">
+        <div class="step active">
+          <div class="step-dot">1</div>
+          <span>Choose Mode</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step upcoming">
+          <div class="step-dot">2</div>
+          <span>Set Role</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step upcoming">
+          <div class="step-dot">3</div>
+          <span>Interview</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step upcoming">
+          <div class="step-dot">4</div>
+          <span>Results</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="cards">
+
+      <!-- Text Interview -->
+      <a class="card card-text" href="interview-setup.html?mode=text">
+        <div class="icon-stage">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <span class="icon-emoji">💬</span>
+          <div class="mode-badge">Text</div>
+        </div>
+        <div class="card-body">
+          <div class="card-number">Mode 01</div>
+          <div class="card-title">Text Interview</div>
+          <p class="card-desc">Read questions and type your answers at your own pace. Perfect for polishing written communication and thinking through responses carefully.</p>
+        </div>
+        <div class="perks">
+          <div class="perk"><div class="perk-dot"></div>No mic or camera required</div>
+          <div class="perk"><div class="perk-dot"></div>Instant written feedback</div>
+          <div class="perk"><div class="perk-dot"></div>Answer at your own pace</div>
+        </div>
+        <div class="card-cta">
+          <button class="cta-btn">Start Text Interview <span>→</span></button>
+        </div>
+      </a>
+
+      <!-- Voice Interview -->
+      <a class="card card-voice" href="interview-setup.html?mode=voice">
+        <div class="icon-stage">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <span class="icon-emoji">🎤</span>
+          <div class="mode-badge">Voice</div>
+        </div>
+        <div class="card-body">
+          <div class="card-number">Mode 02</div>
+          <div class="card-title">Voice Interview</div>
+          <p class="card-desc">Speak your answers out loud. AI analyzes your tone, pace, and clarity — simulating a real phone or audio interview experience.</p>
+        </div>
+        <div class="perks">
+          <div class="perk"><div class="perk-dot"></div>Tone & pace analysis</div>
+          <div class="perk"><div class="perk-dot"></div>Speech clarity scoring</div>
+          <div class="perk"><div class="perk-dot"></div>Filler word detection</div>
+        </div>
+        <div class="card-cta">
+          <button class="cta-btn">Start Voice Interview <span>→</span></button>
+        </div>
+      </a>
+
+      <!-- Webcam Interview -->
+      <a class="card card-webcam" href="interview-setup.html?mode=webcam">
+        <div class="icon-stage">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <span class="icon-emoji">📹</span>
+          <div class="mode-badge">Webcam</div>
+        </div>
+        <div class="card-body">
+          <div class="card-number">Mode 03</div>
+          <div class="card-title">Webcam Interview</div>
+          <p class="card-desc">Full video simulation — see yourself on camera, get facial expression feedback, and practice body language for a real face-to-face or video call interview.</p>
+        </div>
+        <div class="perks">
+          <div class="perk"><div class="perk-dot"></div>Eye contact & posture tips</div>
+          <div class="perk"><div class="perk-dot"></div>Expression analysis</div>
+          <div class="perk"><div class="perk-dot"></div>Full video playback</div>
+        </div>
+        <div class="card-cta">
+          <button class="cta-btn">Start Webcam Interview <span>→</span></button>
+        </div>
+      </a>
+
+    </main>
+
+    <footer>© 2026 Careerly · Powered by AI · Built for ambitious professionals</footer>
+  </div>
+  <script>
+    const HOME_URL = (window.location.port === '5000') ? '/home' : 'index (3).html';
+    document.querySelector('.logo').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = HOME_URL;
+    });
+    document.getElementById('backHomeBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = HOME_URL;
+    });
+  </script>
+</body>
+</html>

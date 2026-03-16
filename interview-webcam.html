@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Careerly — Webcam Interview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --bg: #070709;
+      --surface: #0f0f16;
+      --surface-2: #14141c;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0eff5;
+      --muted: #7a7990;
+      --accent: #28c7a0;
+      --accent-glow: rgba(40,199,160,0.2);
+      --accent-soft: rgba(40,199,160,0.1);
+      --red: #f55050;
+      --red-glow: rgba(245,80,80,0.25);
+    }
+    html, body { height:100%; background:var(--bg); color:var(--text); font-family:'Ubuntu',sans-serif; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); }
+
+    .blob { position:fixed; border-radius:50%; filter:blur(120px); pointer-events:none; z-index:0; animation:drift 18s ease-in-out infinite alternate; }
+    .blob-1 { width:500px; height:500px; background:var(--accent-glow); top:-160px; right:-100px; }
+    .blob-2 { width:320px; height:320px; background:rgba(91,110,245,0.08); bottom:-100px; left:-60px; animation-duration:22s; }
+    @keyframes drift { from{transform:translate(0,0);} to{transform:translate(24px,18px) scale(1.06);} }
+    @keyframes reportSpin { to{transform:rotate(360deg);} }
+
+    .page { position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+    /* Header */
+    header { padding:16px 40px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); backdrop-filter:blur(12px); flex-shrink:0; }
+    .logo { font-family:'Ubuntu',sans-serif; font-weight:800; font-size:1.2rem; letter-spacing:-0.02em; display:flex; align-items:center; gap:9px; color:var(--text); text-decoration:none; }
+    .logo-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent); animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(0.7);} }
+    .header-center { display:flex; align-items:center; gap:12px; }
+    .mode-chip { display:flex; align-items:center; gap:7px; font-size:0.74rem; font-weight:600; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); background:var(--accent-soft); border:1px solid rgba(40,199,160,0.22); padding:5px 14px; border-radius:100px; }
+    .mode-dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+    .rec-indicator { display:flex; align-items:center; gap:6px; font-size:0.74rem; color:var(--red); font-weight:600; opacity:0; transition:opacity 0.3s; }
+    .rec-indicator.show { opacity:1; }
+    .rec-dot { width:7px; height:7px; border-radius:50%; background:var(--red); animation:pulse 0.7s ease-in-out infinite; }
+    .end-btn { font-size:0.78rem; color:var(--muted); background:rgba(255,255,255,0.04); border:1px solid var(--border); padding:7px 16px; border-radius:100px; cursor:pointer; transition:all 0.2s; font-family:'Ubuntu',sans-serif; }
+    .end-btn:hover { color:#f55; border-color:rgba(245,80,80,0.3); background:rgba(245,80,80,0.07); }
+
+    /* Progress */
+    .progress-bar { padding:14px 40px; flex-shrink:0; }
+    .progress-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .progress-label { font-family:'Ubuntu',sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+    .progress-count { font-family:'Ubuntu',sans-serif; font-size:0.8rem; font-weight:700; }
+    .progress-count span { color:var(--accent); }
+    .progress-track { width:100%; height:5px; background:rgba(255,255,255,0.06); border-radius:100px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--accent),#6effd5); box-shadow:0 0 10px rgba(40,199,160,0.5); transition:width 0.6s cubic-bezier(0.4,0,0.2,1); }
+    .segments { display:flex; gap:6px; margin-top:10px; }
+    .seg { flex:1; height:3px; border-radius:100px; background:rgba(255,255,255,0.06); transition:background 0.4s, box-shadow 0.4s; }
+    .seg.done    { background:var(--accent); box-shadow:0 0 6px rgba(40,199,160,0.4); }
+    .seg.current { background:rgba(40,199,160,0.3); }
+
+    /* Main area — split layout */
+    .interview-body { flex:1; display:grid; grid-template-columns:1fr 360px; gap:16px; padding:0 40px 20px; overflow:hidden; }
+
+    /* LEFT: camera + controls */
+    .cam-side { display:flex; flex-direction:column; gap:12px; overflow:hidden; }
+
+    .cam-wrap {
+      flex:1; position:relative; border-radius:22px; overflow:hidden;
+      background:#000; border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      min-height:0;
+    }
+    .cam-wrap.recording { border-color:rgba(40,199,160,0.4); box-shadow:0 0 0 2px rgba(40,199,160,0.15), 0 12px 48px rgba(40,199,160,0.1); }
+
+    video { width:100%; height:100%; object-fit:cover; border-radius:22px; transform:scaleX(-1); display:none; }
+    video.active { display:block; }
+
+    /* Cam placeholder */
+    .cam-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--muted); }
+    .cam-placeholder-icon { font-size:3rem; opacity:0.4; }
+    .cam-placeholder-text { font-size:0.85rem; font-weight:300; text-align:center; line-height:1.5; }
+
+    /* Corner overlays */
+    .cam-corner { position:absolute; width:24px; height:24px; }
+    .cam-corner.tl { top:14px; left:14px; border-top:2px solid var(--accent); border-left:2px solid var(--accent); border-radius:4px 0 0 0; }
+    .cam-corner.tr { top:14px; right:14px; border-top:2px solid var(--accent); border-right:2px solid var(--accent); border-radius:0 4px 0 0; }
+    .cam-corner.bl { bottom:14px; left:14px; border-bottom:2px solid var(--accent); border-left:2px solid var(--accent); border-radius:0 0 0 4px; }
+    .cam-corner.br { bottom:14px; right:14px; border-bottom:2px solid var(--accent); border-right:2px solid var(--accent); border-radius:0 0 4px 0; }
+    .cam-corner { opacity:0; transition:opacity 0.4s; }
+    .cam-wrap.recording .cam-corner { opacity:1; }
+
+    /* Timer overlay */
+    .cam-timer {
+      position:absolute; bottom:14px; right:14px;
+      font-family:'Ubuntu',sans-serif; font-size:0.8rem; font-weight:700;
+      background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);
+      padding:5px 12px; border-radius:100px;
+      display:flex; align-items:center; gap:6px; color:var(--text);
+      opacity:0; transition:opacity 0.3s;
+    }
+    .cam-timer.show { opacity:1; }
+    .cam-timer-dot { width:6px; height:6px; border-radius:50%; background:var(--red); animation:pulse 0.8s ease-in-out infinite; }
+
+
+
+    /* Controls row */
+    .controls-row { display:flex; align-items:center; justify-content:center; gap:14px; flex-shrink:0; }
+
+    .ctrl-btn {
+      display:flex; align-items:center; gap:8px;
+      font-family:'Ubuntu',sans-serif; font-size:0.85rem; font-weight:700;
+      padding:11px 24px; border-radius:100px; border:none; cursor:pointer;
+      transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s, gap 0.2s;
+    }
+    .ctrl-btn:hover:not(:disabled) { transform:translateY(-2px); gap:12px; }
+    .ctrl-btn.start { background:var(--accent); color:#070709; box-shadow:0 4px 20px rgba(40,199,160,0.35); }
+    .ctrl-btn.start:hover { box-shadow:0 8px 32px rgba(40,199,160,0.5); }
+    .ctrl-btn.stop  { background:var(--red); color:#fff; box-shadow:0 4px 20px var(--red-glow); display:none; }
+    .ctrl-btn.stop:hover  { box-shadow:0 8px 32px rgba(245,80,80,0.5); }
+    .ctrl-btn.stop.show  { display:flex; }
+    .ctrl-btn.start.hide { display:none; }
+    .skip-btn { font-size:0.8rem; color:var(--muted); background:transparent; border:1px solid var(--border); padding:10px 20px; border-radius:100px; cursor:pointer; font-family:'Ubuntu',sans-serif; transition:all 0.2s; }
+    .skip-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.04); }
+
+    /* RIGHT: question panel */
+    .q-side { display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+    .q-side::-webkit-scrollbar { display:none; }
+
+    .q-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:28px 26px; position:relative; overflow:hidden; animation:slideIn 0.5s cubic-bezier(0.34,1.3,0.64,1) both; flex-shrink:0; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(20px);} to{opacity:1;transform:translateX(0);} }
+    .q-card::before { content:''; position:absolute; top:0; left:26px; right:26px; height:2px; background:linear-gradient(90deg,var(--accent),transparent); border-radius:0 0 4px 4px; }
+    .q-label { font-family:'Ubuntu',sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+    .q-text { font-family:'Ubuntu',sans-serif; font-size:1.05rem; font-weight:700; line-height:1.5; letter-spacing:-0.01em; }
+    .q-hint { margin-top:12px; font-size:0.8rem; color:var(--muted); display:flex; align-items:flex-start; gap:7px; font-weight:300; line-height:1.5; }
+
+    /* Tips card */
+    .tips-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:22px 24px; flex-shrink:0; }
+    .tips-title { font-family:'Ubuntu',sans-serif; font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+    .tip { display:flex; align-items:flex-start; gap:10px; font-size:0.8rem; color:#c0bdd0; margin-bottom:10px; line-height:1.5; font-weight:300; }
+    .tip:last-child { margin-bottom:0; }
+    .tip-icon { flex-shrink:0; font-size:0.9rem; }
+
+    /* Processing overlay */
+    .processing-overlay {
+      display:none; position:absolute; inset:0; z-index:10;
+      background:rgba(7,7,9,0.85); backdrop-filter:blur(8px);
+      border-radius:22px; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+      animation:fadeIn 0.3s ease both;
+    }
+    @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+    .processing-overlay.show { display:flex; }
+    .spinner-wrap { position:relative; width:56px; height:56px; }
+    .spinner { width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,0.06); border-top-color:var(--accent); animation:spin 0.9s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .spinner-inner { position:absolute; inset:9px; border-radius:50%; border:2px solid rgba(255,255,255,0.04); border-bottom-color:rgba(40,199,160,0.4); animation:spin 1.4s linear infinite reverse; }
+    .proc-text { font-family:'Ubuntu',sans-serif; font-size:0.9rem; font-weight:700; color:var(--text); }
+    .proc-sub  { font-size:0.78rem; color:var(--muted); font-weight:300; }
+
+    /* Completed */
+    .completed-overlay { display:none; position:fixed; inset:0; z-index:50; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:22px; padding:48px 24px; animation:fadeIn 0.5s ease both; }
+    .completed-overlay.show { display:flex; }
+    .done-icon { font-size:3.5rem; animation:bounceIn 0.6s cubic-bezier(0.34,1.7,0.64,1) both; }
+    @keyframes bounceIn { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .done-title { font-family:'Ubuntu',sans-serif; font-size:2rem; font-weight:800; letter-spacing:-0.02em; }
+    .done-title em { font-style:normal; color:var(--accent); }
+    .done-sub { color:var(--muted); font-size:0.95rem; max-width:360px; line-height:1.65; font-weight:300; }
+    .done-btn { background:var(--accent); color:#070709; font-family:'Ubuntu',sans-serif; font-weight:700; font-size:0.92rem; padding:13px 32px; border-radius:100px; border:none; cursor:pointer; box-shadow:0 4px 20px rgba(40,199,160,0.35); transition:transform 0.25s, box-shadow 0.25s; }
+    .done-btn:hover { transform:translateY(-3px); box-shadow:0 10px 36px rgba(40,199,160,0.5); }
+
+    @media(max-width:800px) {
+      .interview-body { grid-template-columns:1fr; grid-template-rows:auto 1fr; padding:0 16px 16px; }
+      .cam-side { order:1; }
+      .q-side { order:0; overflow:visible; }
+      .cam-wrap { min-height:240px; }
+      header { padding:14px 16px; }
+      .progress-bar { padding:12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="page">
+
+    <header>
+      <a class="logo" href="index (3).html"><div class="logo-dot"></div>Careerly</a>
+      <div class="header-center">
+        <div class="mode-chip"><div class="mode-dot"></div>Webcam Interview</div>
+        <div class="rec-indicator" id="recIndicator"><div class="rec-dot"></div>REC</div>
+      </div>
+    </header>
+
+    <div class="progress-bar">
+      <div class="progress-meta">
+        <span class="progress-label">Progress</span>
+        <span class="progress-count"><span id="currentQ">1</span> of <span id="totalQ">5</span> Questions</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="segments" id="segments"></div>
+    </div>
+
+    <div class="interview-body" id="interviewBody">
+
+      <!-- LEFT: Camera -->
+      <div class="cam-side">
+        <div class="cam-wrap" id="camWrap">
+          <div class="cam-placeholder" id="camPlaceholder">
+            <div class="cam-placeholder-icon">📹</div>
+            <div class="cam-placeholder-text">Camera will activate<br>when you start recording</div>
+          </div>
+          <video id="camVideo" autoplay muted playsinline></video>
+
+          <!-- Corner brackets -->
+          <div class="cam-corner tl"></div>
+          <div class="cam-corner tr"></div>
+          <div class="cam-corner bl"></div>
+          <div class="cam-corner br"></div>
+
+          <!-- Timer overlay -->
+          <div class="cam-timer" id="camTimer"><div class="cam-timer-dot"></div><span id="timer">00:00</span></div>
+
+<!-- Processing overlay -->
+          <div class="processing-overlay" id="processingOverlay">
+            <div class="spinner-wrap"><div class="spinner"></div><div class="spinner-inner"></div></div>
+            <div class="proc-text">Processing response…</div>
+            <div class="proc-sub">Analyzing video, tone & content</div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-row">
+          <button class="ctrl-btn start" id="startBtn">▶ Start Recording</button>
+          <button class="ctrl-btn stop"  id="stopBtn">⏹ Stop Recording</button>
+          <button class="skip-btn" id="skipBtn">Skip →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Question -->
+      <div class="q-side">
+        <div class="q-card" id="qCard">
+          <div class="q-label" id="qBadge">Question 1 of 5</div>
+          <div class="q-text" id="qText"></div>
+          <div class="q-hint"><span>💡</span><span id="qHint"></span></div>
+        </div>
+
+        <div class="tips-card">
+          <div class="tips-title">📋 Live Tips</div>
+          <div class="tip"><span class="tip-icon">👁️</span>Maintain eye contact with the camera, not the screen.</div>
+          <div class="tip"><span class="tip-icon">🪑</span>Sit upright with good posture — it signals confidence.</div>
+          <div class="tip"><span class="tip-icon">💡</span>Ensure your face is well-lit from the front.</div>
+          <div class="tip"><span class="tip-icon">🎤</span>Speak clearly and at a measured pace.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed overlay -->
+    <div class="completed-overlay" id="completedArea">
+      <div class="done-icon">🎉</div>
+      <div class="done-title">Interview <em>Complete!</em></div>
+      <p class="done-sub" id="doneSub">All 5 video responses recorded. AI is reviewing your body language, eye contact and delivery.</p>
+      <div class="report-loading" id="reportLoading" style="display:none; flex-direction:column; align-items:center; gap:16px; margin-top:20px;">
+        <div class="report-spinner" style="width:48px; height:48px; border:3px solid rgba(40,199,160,0.2); border-top-color:var(--accent); border-radius:50%; animation:reportSpin 0.9s linear infinite;"></div>
+        <span style="font-size:0.9rem; color:var(--muted);">Generating your report…</span>
+      </div>
+      <div class="report-wrap" id="reportWrap" style="display:none; width:100%; max-width:640px; text-align:left; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:28px 32px; margin-top:12px; max-height:60vh; overflow-y:auto;">
+        <div class="report-title" style="font-weight:700; margin-bottom:14px; color:var(--accent);">Your AI Webcam Interview Report</div>
+        <div id="reportContent" class="report-body" style="font-family:'Ubuntu',sans-serif; font-size:1.12rem; line-height:1.7; color:var(--text); margin:0;"></div>
+      </div>
+      <button class="done-btn" id="viewResultsBtn">View Results →</button>
+    </div>
+
+  </div>
+
+  <script>
+    const API_BASE = (window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+    const HOME_URL = (window.location.port === '5000') ? '/home' : 'index (3).html';
+
+    // Load questions and config from sessionStorage (set by interview-setup for webcam mode)
+    let questionsRaw = [];
+    try {
+      const stored = sessionStorage.getItem('interviewWebcamQuestions');
+      if (stored) questionsRaw = JSON.parse(stored);
+    } catch (_) {}
+    const jobPosition = sessionStorage.getItem('interviewWebcamJobPosition') || '';
+    const experienceLevel = sessionStorage.getItem('interviewWebcamExperienceLevel') || '';
+    const difficulty = sessionStorage.getItem('interviewWebcamDifficulty') || '';
+
+    if (!questionsRaw || questionsRaw.length < 5) {
+      window.location.replace('interview-setup.html?mode=webcam');
+    }
+
+    const questions = questionsRaw.slice(0, 5).map((q, idx) => ({
+      q: typeof q === 'string' ? q : (q.q || q.question || ''),
+      hint: idx === 0
+        ? "Look directly into the camera. Smile naturally and speak at a conversational pace."
+        : "Maintain eye contact and confident posture while answering."
+    }));
+
+    let current = 0;
+    const total = questions.length;
+    let isRecording = false;
+    let timerInterval, elapsed = 0;
+    let camStream = null;
+    // Audio recording (reuse WAV recorder logic)
+    let audioContext = null;
+    let mediaStreamAudio = null;
+    let scriptProcessor = null;
+    let audioBufferData = [];
+    let audioSampleRate = 44100;
+    const qaData = [];
+
+    // Build segments
+    const segsEl = document.getElementById('segments');
+    questions.forEach((_, i) => {
+      const s = document.createElement('div');
+      s.className = 'seg'; s.id = `seg-${i}`; segsEl.appendChild(s);
+    });
+
+    function updateProgress() {
+      const pct = (current / total) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('currentQ').textContent = Math.min(current + 1, total);
+      for (let i = 0; i < total; i++) {
+        const s = document.getElementById(`seg-${i}`);
+        s.className = 'seg' + (i < current ? ' done' : i === current ? ' current' : '');
+      }
+    }
+
+    function loadQuestion() {
+      const data = questions[current];
+      document.getElementById('qBadge').textContent = `Question ${current + 1} of ${total}`;
+      document.getElementById('qText').textContent = data.q;
+      document.getElementById('qHint').textContent = data.hint;
+      const card = document.getElementById('qCard');
+      card.style.animation = 'none'; card.offsetHeight;
+      card.style.animation = 'slideIn 0.45s cubic-bezier(0.34,1.3,0.64,1) both';
+      updateProgress(); resetTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval); elapsed = 0;
+      document.getElementById('timer').textContent = '00:00';
+    }
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        elapsed++;
+        const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const s = String(elapsed % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    async function startCam() {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const video = document.getElementById('camVideo');
+        video.srcObject = camStream;
+        video.classList.add('active');
+        document.getElementById('camPlaceholder').style.display = 'none';
+      } catch(e) {
+        // Camera not available — show a styled placeholder
+        document.getElementById('camPlaceholder').innerHTML = '<div class="cam-placeholder-icon">⚠️</div><div class="cam-placeholder-text">Camera access denied<br><small>Please allow camera permission</small></div>';
+      }
+    }
+
+    function stopCam() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    }
+
+    function encodeWAV(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+
+      function writeString(offset, string) {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      }
+
+      const numChannels = 1;
+      const byteRate = sampleRate * numChannels * 2;
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+
+      writeString(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        let s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Your browser does not support audio recording.');
+        return false;
+      }
+      try {
+        mediaStreamAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioSampleRate = audioContext.sampleRate;
+        const source = audioContext.createMediaStreamSource(mediaStreamAudio);
+        scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+        audioBufferData = [];
+        scriptProcessor.onaudioprocess = (event) => {
+          const input = event.inputBuffer.getChannelData(0);
+          audioBufferData.push(new Float32Array(input));
+        };
+        source.connect(scriptProcessor);
+        scriptProcessor.connect(audioContext.destination);
+        return true;
+      } catch (e) {
+        alert('Microphone access denied or unavailable.');
+        return false;
+      }
+    }
+
+    function stopAudioRecording() {
+      if (scriptProcessor && audioContext) {
+        scriptProcessor.disconnect();
+        try { audioContext.close(); } catch (e) {}
+      }
+      if (mediaStreamAudio) {
+        mediaStreamAudio.getTracks().forEach(t => t.stop());
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      if (!camStream) await startCam();
+      const ok = await startAudioRecording();
+      if (!ok) return;
+      isRecording = true;
+      startTimer();
+      document.getElementById('camWrap').classList.add('recording');
+      document.getElementById('camTimer').classList.add('show');
+      document.getElementById('recIndicator').classList.add('show');
+      document.getElementById('startBtn').classList.add('hide');
+      document.getElementById('stopBtn').classList.add('show');
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      if (!isRecording) return;
+      isRecording = false;
+      clearInterval(timerInterval);
+      stopAudioRecording();
+      document.getElementById('camWrap').classList.remove('recording');
+      document.getElementById('camTimer').classList.remove('show');
+      document.getElementById('recIndicator').classList.remove('show');
+      document.getElementById('stopBtn').classList.remove('show');
+      document.getElementById('skipBtn').style.display = 'none';
+
+      if (!audioBufferData.length) {
+        document.getElementById('startBtn').classList.remove('hide');
+        document.getElementById('skipBtn').style.display = '';
+        return;
+      }
+
+      document.getElementById('processingOverlay').classList.add('show');
+
+      // Merge audio buffers and send to backend
+      const length = audioBufferData.reduce((sum, arr) => sum + arr.length, 0);
+      const merged = new Float32Array(length);
+      let offset = 0;
+      for (const arr of audioBufferData) {
+        merged.set(arr, offset);
+        offset += arr.length;
+      }
+      const wavBlob = encodeWAV(merged, audioSampleRate);
+      sendAnswer(wavBlob);
+    });
+
+    document.getElementById('skipBtn').addEventListener('click', () => {
+      qaData.push({
+        question: questions[current].q,
+        answer: '(Skipped)',
+        webcam_metrics: null,
+      });
+      next();
+    });
+
+    async function sendAnswer(blob) {
+      try {
+        const fd = new FormData();
+        fd.append('audio', blob, `webcam_answer_${current + 1}.wav`);
+        fd.append('question', questions[current].q);
+        fd.append('job_position', jobPosition);
+        fd.append('experience_level', experienceLevel);
+        fd.append('difficulty', difficulty);
+        // For now, we only use transcript as answer; webcam_metrics remain null/placeholders
+        const res = await fetch(API_BASE + '/api/interview/voice/analyze-answer', {
+          method: 'POST',
+          body: fd,
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.error || 'Could not analyze your answer. Please try again.');
+          document.getElementById('processingOverlay').classList.remove('show');
+          document.getElementById('startBtn').classList.remove('hide');
+          document.getElementById('stopBtn').classList.remove('show');
+          document.getElementById('skipBtn').style.display = '';
+          return;
+        }
+        qaData.push({
+          question: questions[current].q,
+          answer: data.transcript || '',
+          webcam_metrics: null,
+        });
+        next();
+      } catch (e) {
+        alert('Network error while sending your answer. Please try again.');
+        document.getElementById('processingOverlay').classList.remove('show');
+        document.getElementById('startBtn').classList.remove('hide');
+        document.getElementById('stopBtn').classList.remove('show');
+        document.getElementById('skipBtn').style.display = '';
+      }
+    }
+
+    function renderReport(text) {
+      const container = document.getElementById('reportContent');
+      const blocks = text.split(/\n\s*\n/);
+      container.innerHTML = blocks.map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        const idx = trimmed.indexOf(':');
+        if (idx > 0 && idx < 80) {
+          const heading = trimmed.slice(0, idx).trim();
+          const rest = trimmed.slice(idx + 1).trim();
+          return `<p><strong>${heading}:</strong> ${rest}</p>`;
+        }
+        return `<p>${trimmed}</p>`;
+      }).join('');
+    }
+
+    async function finishAndSubmit() {
+      stopCam();
+      for (let i = 0; i < total; i++) document.getElementById(`seg-${i}`).className = 'seg done';
+      document.getElementById('completedArea').classList.add('show');
+
+      const doneSub = document.getElementById('doneSub');
+      const reportWrap = document.getElementById('reportWrap');
+      const reportContent = document.getElementById('reportContent');
+      const viewResultsBtn = document.getElementById('viewResultsBtn');
+
+      doneSub.textContent = 'Your video responses are being analyzed by AI…';
+      viewResultsBtn.style.display = 'none';
+      const reportLoading = document.getElementById('reportLoading');
+      if (reportLoading) reportLoading.style.display = 'flex';
+
+      try {
+        const res = await fetch(API_BASE + '/api/interview/webcam/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            job_position: jobPosition,
+            experience_level: experienceLevel,
+            difficulty: difficulty,
+            questions_and_answers: qaData,
+          }),
+        });
+        const data = await res.json();
+        if (reportLoading) reportLoading.style.display = 'none';
+        if (data.success && data.report) {
+          renderReport(data.report);
+          reportWrap.style.display = 'block';
+          doneSub.textContent = 'Here’s your personalized webcam interview evaluation.';
+        } else {
+          doneSub.textContent = data.error || 'Report could not be generated. You can still go back home.';
+        }
+      } catch (e) {
+        if (reportLoading) reportLoading.style.display = 'none';
+        doneSub.textContent = 'Network error. Please try again or go back home.';
+      }
+
+      viewResultsBtn.style.display = 'inline-block';
+      viewResultsBtn.textContent = 'Back to Home →';
+      viewResultsBtn.onclick = function() { window.location.href = HOME_URL; };
+    }
+
+    function next() {
+      clearInterval(timerInterval);
+      document.getElementById('processingOverlay').classList.remove('show');
+      document.getElementById('startBtn').classList.remove('hide');
+      document.getElementById('stopBtn').classList.remove('show');
+      document.getElementById('skipBtn').style.display = '';
+      document.getElementById('camWrap').classList.remove('recording');
+      document.getElementById('camTimer').classList.remove('show');
+      document.getElementById('recIndicator').classList.remove('show');
+
+      current++;
+      if (current >= total) {
+        finishAndSubmit();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>

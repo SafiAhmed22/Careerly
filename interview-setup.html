@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Careerly — Interview Setup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface-2: #18181f;
+      --border: rgba(255,255,255,0.07);
+      --border-focus: rgba(245,166,35,0.45);
+      --text: #f0eff5;
+      --muted: #7a7990;
+      --accent: #f5a623;
+      --accent-blue: #5b6ef5;
+      --accent-teal: #28c7a0;
+      --glow: rgba(245,166,35,0.18);
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Ubuntu', sans-serif; overflow-x: hidden; }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .blob { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0; animation: drift 14s ease-in-out infinite alternate; }
+    .blob-1 { width: 440px; height: 440px; background: var(--glow); top: -100px; left: 50%; transform: translateX(-50%); }
+    .blob-2 { width: 280px; height: 280px; background: rgba(91,110,245,0.12); bottom: -60px; left: -40px; animation-duration: 18s; }
+
+    @keyframes drift { from{transform:translate(0,0) scale(1);} to{transform:translate(20px,20px) scale(1.08);} }
+
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Header ── */
+    header {
+      padding: 24px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo { font-family: 'Ubuntu', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(0.75);} }
+
+    .back-btn { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 8px 18px; border-radius: 100px; cursor: pointer; text-decoration: none; transition: color 0.2s, background 0.2s, transform 0.2s; }
+    .back-btn:hover { color: var(--text); background: rgba(255,255,255,0.07); transform: translateX(-3px); }
+
+    /* ── Mode pill ── */
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 100px;
+      margin-bottom: 28px;
+    }
+    .mode-pill.text   { color: var(--accent-blue); background: rgba(91,110,245,0.1);  border: 1px solid rgba(91,110,245,0.22); }
+    .mode-pill.voice  { color: var(--accent);      background: rgba(245,166,35,0.1);  border: 1px solid rgba(245,166,35,0.22); }
+    .mode-pill.webcam { color: var(--accent-teal);  background: rgba(40,199,160,0.1);  border: 1px solid rgba(40,199,160,0.22); }
+    .mode-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* ── Steps ── */
+    .steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 40px; animation: fadeUp 0.7s 0.05s ease both; }
+    .step { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; font-family: 'Ubuntu', sans-serif; }
+    .step.done .step-dot     { background: rgba(245,166,35,0.15); color: var(--accent); border: 1px solid rgba(245,166,35,0.3); }
+    .step.active .step-dot   { background: var(--accent); color: #0a0a0f; box-shadow: 0 0 18px rgba(245,166,35,0.45); }
+    .step.upcoming .step-dot { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+    .step.active  { color: var(--text); }
+    .step.done    { color: var(--accent); }
+    .step-line { width: 36px; height: 1px; background: var(--border); }
+
+    /* ── Main layout ── */
+    .main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 52px 24px 64px; }
+
+    .container { width: 100%; max-width: 660px; animation: fadeUp 0.8s 0.1s ease both; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+
+    .page-title { font-family: 'Ubuntu', sans-serif; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+    .page-title em { font-style: normal; color: var(--accent); }
+    .page-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.65; font-weight: 300; margin-bottom: 44px; }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      display: flex; flex-direction: column; gap: 32px;
+      position: relative; overflow: hidden;
+    }
+    .form-card::before {
+      content: ''; position: absolute; top: 0; left: 40px; right: 40px; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      border-radius: 0 0 4px 4px; opacity: 0.6;
+    }
+
+    /* ── Field ── */
+    .field { display: flex; flex-direction: column; gap: 10px; }
+
+    .field-label {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Ubuntu', sans-serif; font-size: 0.82rem;
+      font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .field-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: rgba(245,166,35,0.12); border: 1px solid rgba(245,166,35,0.2);
+      color: var(--accent); font-size: 0.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Combobox wrapper */
+    .combo { position: relative; }
+
+    .combo-input {
+      width: 100%; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 48px 15px 18px;
+      font-family: 'Ubuntu', sans-serif; font-size: 0.95rem; color: var(--text);
+      outline: none; cursor: text;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      appearance: none; -webkit-appearance: none;
+    }
+    .combo-input::placeholder { color: var(--muted); }
+    .combo-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(245,166,35,0.1), 0 4px 20px rgba(245,166,35,0.08);
+      background: #1a1a24;
+    }
+
+    .combo-arrow {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none; transition: transform 0.25s, color 0.2s;
+      font-size: 0.75rem;
+    }
+    .combo.open .combo-arrow { transform: translateY(-50%) rotate(180deg); color: var(--accent); }
+
+    /* Dropdown */
+    .combo-dropdown {
+      position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+      background: #16161f;
+      border: 1px solid rgba(245,166,35,0.2);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+      z-index: 100;
+      max-height: 0; opacity: 0; pointer-events: none;
+      transition: max-height 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.25s;
+    }
+    .combo.open .combo-dropdown { max-height: 260px; opacity: 1; pointer-events: all; overflow-y: auto; }
+
+    .combo-dropdown::-webkit-scrollbar { width: 4px; }
+    .combo-dropdown::-webkit-scrollbar-track { background: transparent; }
+    .combo-dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+    .dropdown-section-label {
+      padding: 10px 16px 6px;
+      font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); font-weight: 600;
+    }
+
+    .combo-option {
+      padding: 12px 18px; font-size: 0.9rem; color: #d0cee0;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .combo-option:hover, .combo-option.highlighted { background: rgba(245,166,35,0.08); color: var(--text); }
+    .combo-option.selected { color: var(--accent); }
+    .combo-option .opt-icon { font-size: 1rem; }
+    .combo-option .opt-badge {
+      margin-left: auto; font-size: 0.68rem; padding: 2px 8px; border-radius: 100px;
+      font-weight: 600; letter-spacing: 0.06em;
+    }
+
+    /* Difficulty color badges */
+    .badge-easy   { background: rgba(40,199,160,0.12); color: var(--accent-teal); border: 1px solid rgba(40,199,160,0.2); }
+    .badge-medium { background: rgba(245,166,35,0.12); color: var(--accent);      border: 1px solid rgba(245,166,35,0.2); }
+    .badge-hard   { background: rgba(245,80,80,0.1);   color: #f55050;            border: 1px solid rgba(245,80,80,0.2); }
+
+    /* No results */
+    .no-results { padding: 16px 18px; font-size: 0.88rem; color: var(--muted); text-align: center; }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); }
+
+    /* ── Summary row ── */
+    .summary {
+      background: rgba(245,166,35,0.05); border: 1px solid rgba(245,166,35,0.12);
+      border-radius: 14px; padding: 18px 22px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .summary.visible { opacity: 1; transform: translateY(0); }
+    .summary-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; margin-right: auto; }
+    .summary-chip {
+      font-size: 0.82rem; padding: 5px 14px; border-radius: 100px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .summary-chip.filled { border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.08); color: var(--accent); }
+
+    /* ── Start button ── */
+    .start-btn {
+      width: 100%; padding: 16px;
+      background: var(--accent); color: #0a0a0f;
+      font-family: 'Ubuntu', sans-serif; font-size: 1rem; font-weight: 800;
+      letter-spacing: 0.02em; border: none; border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 28px rgba(245,166,35,0.35);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s, opacity 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .start-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+    .start-btn:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(245,166,35,0.5); }
+    .start-btn:not(:disabled):active { transform: translateY(0); }
+
+    /* Shimmer sweep */
+    .start-btn::after {
+      content: ''; position: absolute;
+      top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transition: left 0.5s;
+    }
+    .start-btn:not(:disabled):hover::after { left: 160%; }
+
+    .btn-icon { font-size: 1.1rem; transition: transform 0.25s; }
+    .start-btn:not(:disabled):hover .btn-icon { transform: translateX(4px); }
+
+    /* ── Footer ── */
+    footer { text-align: center; padding: 24px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; position: relative; z-index: 1; }
+
+    @media (max-width: 600px) {
+      header { padding: 18px 20px; }
+      .main { padding: 36px 16px 48px; }
+      .form-card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="page">
+    <header>
+      <a class="logo" href="index.html">
+        <div class="logo-dot"></div>
+        Careerly
+      </a>
+      <a class="back-btn" href="mock-interview.html">← Change Mode</a>
+    </header>
+
+    <div class="main">
+      <div class="container">
+
+        <!-- Steps -->
+        <div class="steps">
+          <div class="step done">  <div class="step-dot">✓</div><span>Choose Mode</span></div>
+          <div class="step-line"></div>
+          <div class="step active"><div class="step-dot">2</div><span>Set Role</span></div>
+          <div class="step-line"></div>
+          <div class="step upcoming"><div class="step-dot">3</div><span>Interview</span></div>
+          <div class="step-line"></div>
+          <div class="step upcoming"><div class="step-dot">4</div><span>Results</span></div>
+        </div>
+
+        <!-- Mode pill — dynamically set via JS -->
+        <div id="modePill" class="mode-pill voice">
+          <span class="dot"></span>
+          <span id="modeLabel">Voice Interview</span>
+        </div>
+
+        <div class="page-title">Set up your<br><em>interview</em></div>
+        <p class="page-sub">Tell us about the role you're targeting and we'll tailor the questions to match.</p>
+
+        <div class="form-card">
+
+          <!-- Field 1: Job Position -->
+          <div class="field">
+            <div class="field-label"><div class="field-num">1</div> Job Position</div>
+            <div class="combo" id="combo-position">
+              <input class="combo-input" id="input-position" type="text" placeholder="e.g. AI Engineer, Product Manager…" autocomplete="off" />
+              <div class="combo-arrow">▼</div>
+              <div class="combo-dropdown" id="drop-position">
+                <div class="dropdown-section-label">Engineering</div>
+                <div class="combo-option" data-value="AI Engineer">AI Engineer</div>
+                <div class="combo-option" data-value="Software Engineer">Software Engineer</div>
+                <div class="combo-option" data-value="Frontend Developer">Frontend Developer</div>
+                <div class="combo-option" data-value="Backend Developer">Backend Developer</div>
+                <div class="combo-option" data-value="Full Stack Developer">Full Stack Developer</div>
+                <div class="combo-option" data-value="Mobile Developer">Mobile Developer</div>
+                <div class="combo-option" data-value="Embedded Systems Engineer">Embedded Systems Engineer</div>
+                <div class="combo-option" data-value="QA Engineer">QA Engineer</div>
+                <div class="combo-option" data-value="DevOps Engineer">DevOps Engineer</div>
+                <div class="combo-option" data-value="Site Reliability Engineer">Site Reliability Engineer</div>
+                <div class="combo-option" data-value="Cloud Architect">Cloud Architect</div>
+                <div class="combo-option" data-value="Cybersecurity Analyst">Cybersecurity Analyst</div>
+                <div class="dropdown-section-label">Data & AI</div>
+                <div class="combo-option" data-value="Data Scientist">Data Scientist</div>
+                <div class="combo-option" data-value="Data Analyst">Data Analyst</div>
+                <div class="combo-option" data-value="Data Engineer">Data Engineer</div>
+                <div class="combo-option" data-value="Machine Learning Engineer">Machine Learning Engineer</div>
+                <div class="combo-option" data-value="NLP Engineer">NLP Engineer</div>
+                <div class="combo-option" data-value="Computer Vision Engineer">Computer Vision Engineer</div>
+                <div class="combo-option" data-value="Business Intelligence Analyst">Business Intelligence Analyst</div>
+                <div class="dropdown-section-label">Product & Design</div>
+                <div class="combo-option" data-value="Product Manager">Product Manager</div>
+                <div class="combo-option" data-value="UX Designer">UX Designer</div>
+                <div class="combo-option" data-value="UI Designer">UI Designer</div>
+                <div class="combo-option" data-value="Product Designer">Product Designer</div>
+                <div class="combo-option" data-value="UX Researcher">UX Researcher</div>
+                <div class="dropdown-section-label">Management & Operations</div>
+                <div class="combo-option" data-value="Engineering Manager">Engineering Manager</div>
+                <div class="combo-option" data-value="Project Manager">Project Manager</div>
+                <div class="combo-option" data-value="Scrum Master">Scrum Master</div>
+                <div class="combo-option" data-value="Technical Lead">Technical Lead</div>
+                <div class="combo-option" data-value="CTO">CTO</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Field 2: Experience Level -->
+          <div class="field">
+            <div class="field-label"><div class="field-num">2</div> Experience Level</div>
+            <div class="combo" id="combo-experience">
+              <input class="combo-input" id="input-experience" type="text" placeholder="e.g. Junior, Mid-Level, Senior…" autocomplete="off" />
+              <div class="combo-arrow">▼</div>
+              <div class="combo-dropdown" id="drop-experience">
+                <div class="dropdown-section-label">Experience Levels</div>
+                <div class="combo-option" data-value="Beginner">Beginner <span class="opt-badge" style="background:rgba(91,110,245,0.12);color:#8a9bff;border:1px solid rgba(91,110,245,0.2);">0–1 yr</span></div>
+                <div class="combo-option" data-value="Junior">Junior <span class="opt-badge" style="background:rgba(245,166,35,0.1);color:var(--accent);border:1px solid rgba(245,166,35,0.2);">1–2 yrs</span></div>
+                <div class="combo-option" data-value="Mid-Level">Mid-Level <span class="opt-badge" style="background:rgba(40,199,160,0.1);color:var(--accent-teal);border:1px solid rgba(40,199,160,0.2);">2–5 yrs</span></div>
+                <div class="combo-option" data-value="Senior">Senior <span class="opt-badge" style="background:rgba(245,80,80,0.1);color:#f55050;border:1px solid rgba(245,80,80,0.2);">5+ yrs</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Field 3: Difficulty Level -->
+          <div class="field">
+            <div class="field-label"><div class="field-num">3</div> Difficulty Level</div>
+            <div class="combo" id="combo-difficulty">
+              <input class="combo-input" id="input-difficulty" type="text" placeholder="e.g. Easy, Medium, Hard…" autocomplete="off" />
+              <div class="combo-arrow">▼</div>
+              <div class="combo-dropdown" id="drop-difficulty">
+                <div class="dropdown-section-label">Difficulty</div>
+                <div class="combo-option" data-value="Easy">Easy <span class="opt-badge badge-easy">Beginner friendly</span></div>
+                <div class="combo-option" data-value="Medium">Medium <span class="opt-badge badge-medium">Balanced challenge</span></div>
+                <div class="combo-option" data-value="Hard">Hard <span class="opt-badge badge-hard">High pressure</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Summary -->
+          <div class="summary" id="summary">
+            <span class="summary-label">Your Setup</span>
+            <div class="summary-chip" id="chip-position">💼 Position</div>
+            <div class="summary-chip" id="chip-experience">📈 Experience</div>
+            <div class="summary-chip" id="chip-difficulty">🎯 Difficulty</div>
+          </div>
+
+          <!-- Start Button -->
+          <button class="start-btn" id="startBtn" disabled>
+            Begin Interview <span class="btn-icon">→</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <footer>© 2026 Careerly · Powered by AI · Built for ambitious professionals</footer>
+  </div>
+
+  <script>
+    // ── Combobox logic ──────────────────────────────────────────────
+    const combos = [
+      { id: 'combo-position',   inputId: 'input-position',   dropId: 'drop-position',   chipId: 'chip-position',   defaultIcon: '💼' },
+      { id: 'combo-experience', inputId: 'input-experience', dropId: 'drop-experience', chipId: 'chip-experience', defaultIcon: '📈' },
+      { id: 'combo-difficulty', inputId: 'input-difficulty', dropId: 'drop-difficulty', chipId: 'chip-difficulty', defaultIcon: '🎯' },
+    ];
+
+    const values = { position: '', experience: '', difficulty: '' };
+    const keys   = ['position', 'experience', 'difficulty'];
+
+    combos.forEach((cfg, idx) => {
+      const wrap  = document.getElementById(cfg.id);
+      const input = document.getElementById(cfg.inputId);
+      const drop  = document.getElementById(cfg.dropId);
+      const key   = keys[idx];
+
+      const allOptions = () => drop.querySelectorAll('.combo-option');
+
+      // Toggle open
+      input.addEventListener('focus', () => { wrap.classList.add('open'); filterOptions(input, drop); });
+      input.addEventListener('click', () => { wrap.classList.add('open'); filterOptions(input, drop); });
+
+      // Filter on type
+      input.addEventListener('input', () => {
+        values[key] = input.value.trim();
+        filterOptions(input, drop);
+        if (!wrap.classList.contains('open')) wrap.classList.add('open');
+        updateSummary();
+        updateBtn();
+      });
+
+      // Select option
+      drop.addEventListener('mousedown', (e) => {
+        const opt = e.target.closest('.combo-option');
+        if (!opt) return;
+        e.preventDefault();
+        const val = opt.dataset.value;
+        input.value = val;
+        values[key] = val;
+        allOptions().forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        wrap.classList.remove('open');
+        updateSummary();
+        updateBtn();
+      });
+
+      // Close on blur
+      input.addEventListener('blur', () => {
+        setTimeout(() => {
+          wrap.classList.remove('open');
+          values[key] = input.value.trim();
+          updateSummary();
+          updateBtn();
+        }, 150);
+      });
+    });
+
+    function filterOptions(input, drop) {
+      const q = input.value.toLowerCase();
+      const opts = drop.querySelectorAll('.combo-option');
+      let visible = 0;
+      opts.forEach(opt => {
+        const match = opt.dataset.value.toLowerCase().includes(q);
+        opt.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      // No results msg
+      let noRes = drop.querySelector('.no-results');
+      if (visible === 0) {
+        if (!noRes) { noRes = document.createElement('div'); noRes.className = 'no-results'; noRes.textContent = 'No matches — your custom entry will be used ✓'; drop.appendChild(noRes); }
+        noRes.style.display = '';
+      } else {
+        if (noRes) noRes.style.display = 'none';
+      }
+    }
+
+    function updateSummary() {
+      const summary = document.getElementById('summary');
+      const chips = [
+        { id: 'chip-position',   val: values.position,   icon: '💼', label: 'Position'   },
+        { id: 'chip-experience', val: values.experience, icon: '📈', label: 'Experience'  },
+        { id: 'chip-difficulty', val: values.difficulty, icon: '🎯', label: 'Difficulty'  },
+      ];
+      let anyFilled = false;
+      chips.forEach(c => {
+        const el = document.getElementById(c.id);
+        if (c.val) { el.textContent = `${c.icon} ${c.val}`; el.classList.add('filled'); anyFilled = true; }
+        else       { el.textContent = `${c.icon} ${c.label}`; el.classList.remove('filled'); }
+      });
+      summary.classList.toggle('visible', anyFilled);
+    }
+
+    function updateBtn() {
+      const btn = document.getElementById('startBtn');
+      const allFilled = values.position && values.experience && values.difficulty;
+      btn.disabled = !allFilled;
+    }
+
+    // ── Mode pill from URL param ─────────────────────────────────────
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') || 'voice';
+    const modeMap = {
+      text:   { label: '💬 Text Interview',   cls: 'text'   },
+      voice:  { label: '🎤 Voice Interview',  cls: 'voice'  },
+      webcam: { label: '📹 Webcam Interview', cls: 'webcam' },
+    };
+    const m = modeMap[mode] || modeMap.voice;
+    const pill = document.getElementById('modePill');
+    const lbl  = document.getElementById('modeLabel');
+    pill.className = `mode-pill ${m.cls}`;
+    lbl.textContent = m.label;
+
+    // API base when not served from Flask (e.g. Live Server on different port)
+    const API_BASE = (window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+
+    // Wire Begin Interview button → correct interview page (text/voice/webcam call API first when needed)
+    const modePageMap = {
+      text:   'interview-text.html',
+      voice:  'interview-voice.html',
+      webcam: 'interview-webcam.html',
+    };
+    document.getElementById('startBtn').addEventListener('click', async function() {
+      if (this.disabled) return;
+      if (mode === 'text' || mode === 'voice' || mode === 'webcam') {
+        this.disabled = true;
+        this.textContent = 'Generating questions…';
+        try {
+          let endpoint = '/api/interview/text/generate-questions';
+          if (mode === 'voice') {
+            endpoint = '/api/interview/voice/generate-questions';
+          } else if (mode === 'webcam') {
+            endpoint = '/api/interview/webcam/generate-questions';
+          }
+          const res = await fetch(API_BASE + endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              job_position:   values.position,
+              experience_level: values.experience,
+              difficulty:      values.difficulty,
+            }),
+          });
+          const data = await res.json();
+          if (!data.success || !data.questions || data.questions.length < 5) {
+            alert(data.error || 'Could not generate questions. Please try again.');
+            this.disabled = false;
+            this.innerHTML = 'Begin Interview <span class="btn-icon">→</span>';
+            return;
+          }
+          if (mode === 'text') {
+            sessionStorage.setItem('interviewTextQuestions', JSON.stringify(data.questions));
+            sessionStorage.setItem('interviewTextJobPosition', values.position);
+            sessionStorage.setItem('interviewTextExperienceLevel', values.experience);
+            sessionStorage.setItem('interviewTextDifficulty', values.difficulty);
+            window.location.href = modePageMap.text;
+          } else if (mode === 'voice') {
+            sessionStorage.setItem('interviewVoiceQuestions', JSON.stringify(data.questions));
+            sessionStorage.setItem('interviewVoiceJobPosition', values.position);
+            sessionStorage.setItem('interviewVoiceExperienceLevel', values.experience);
+            sessionStorage.setItem('interviewVoiceDifficulty', values.difficulty);
+            window.location.href = modePageMap.voice;
+          } else {
+            sessionStorage.setItem('interviewWebcamQuestions', JSON.stringify(data.questions));
+            sessionStorage.setItem('interviewWebcamJobPosition', values.position);
+            sessionStorage.setItem('interviewWebcamExperienceLevel', values.experience);
+            sessionStorage.setItem('interviewWebcamDifficulty', values.difficulty);
+            window.location.href = modePageMap.webcam;
+          }
+        } catch (e) {
+          alert('Network error. Please ensure the server is running and try again.');
+          this.disabled = false;
+          this.innerHTML = 'Begin Interview <span class="btn-icon">→</span>';
+        }
+        return;
+      }
+      window.location.href = modePageMap[mode] || 'interview-voice.html';
+    });
+  </script>
+</body>
+</html>

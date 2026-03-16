@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Careerly — AI Career Suite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0eff5;
+      --muted: #7a7990;
+      --accent-1: #5b6ef5;
+      --accent-2: #f5a623;
+      --accent-glow-1: rgba(91,110,245,0.25);
+      --accent-glow-2: rgba(245,166,35,0.22);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Ubuntu', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── Ambient blobs ── */
+    .blob {
+      position: fixed; border-radius: 50%; filter: blur(90px);
+      pointer-events: none; z-index: 0; animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 480px; height: 480px; background: var(--accent-glow-1); top: -120px; left: -100px; animation-duration: 14s; }
+    .blob-2 { width: 360px; height: 360px; background: var(--accent-glow-2); bottom: -100px; right: -80px; animation-duration: 18s; animation-delay: -6s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 28px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo {
+      font-family: 'Ubuntu', sans-serif;
+      font-weight: 800; font-size: 1.35rem;
+      letter-spacing: -0.02em; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.6;transform:scale(0.8);} }
+
+    .header-badge {
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+      border: 1px solid var(--border); padding: 6px 14px; border-radius: 100px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 52px;
+      animation: fadeUp 0.8s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent-1); margin-bottom: 22px;
+      background: rgba(91,110,245,0.1); border: 1px solid rgba(91,110,245,0.25);
+      padding: 6px 16px; border-radius: 100px;
+    }
+    .hero-eyebrow span { width:6px;height:6px;border-radius:50%;background:var(--accent-1);display:inline-block; }
+    h1 {
+      font-family: 'Ubuntu', sans-serif;
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 18px;
+    }
+    h1 em { font-style: normal; color: var(--accent-1); }
+    .hero-sub {
+      color: var(--muted); font-size: 1.05rem;
+      max-width: 480px; margin: 0 auto; line-height: 1.7; font-weight: 300;
+    }
+
+    /* ── Cards grid ── */
+    .cards {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 12px 48px 60px;
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 44px 40px 40px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s, box-shadow 0.3s;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .card:hover { transform: translateY(-6px) scale(1.01); }
+    .card-cv:hover  { border-color: rgba(91,110,245,0.4); box-shadow: 0 20px 60px rgba(91,110,245,0.15); }
+    .card-iv:hover  { border-color: rgba(245,166,35,0.4);  box-shadow: 0 20px 60px rgba(245,166,35,0.12); }
+
+    /* Shimmer on hover */
+    .card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+      border-radius: inherit; pointer-events: none;
+    }
+    .card:hover::after { opacity: 1; }
+
+    /* Accent stripe */
+    .card-cv::before, .card-iv::before {
+      content: ''; position: absolute;
+      top: 0; left: 40px; right: 40px; height: 2px;
+      border-radius: 0 0 4px 4px;
+      transition: opacity 0.3s;
+    }
+    .card-cv::before { background: linear-gradient(90deg, var(--accent-1), transparent); opacity: 0.6; }
+    .card-iv::before { background: linear-gradient(90deg, var(--accent-2), transparent); opacity: 0.6; }
+    .card:hover::before { opacity: 1; }
+
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; }
+
+    .icon-wrap {
+      width: 56px; height: 56px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+    }
+    .card:hover .icon-wrap { transform: scale(1.1) rotate(-4deg); }
+    .card-cv .icon-wrap { background: rgba(91,110,245,0.12); border: 1px solid rgba(91,110,245,0.2); }
+    .card-iv .icon-wrap { background: rgba(245,166,35,0.1);  border: 1px solid rgba(245,166,35,0.2); }
+
+    .card-tag {
+      font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+      font-weight: 600; padding: 5px 12px; border-radius: 100px;
+    }
+    .card-cv .card-tag { color: var(--accent-1); background: rgba(91,110,245,0.1); border: 1px solid rgba(91,110,245,0.18); }
+    .card-iv .card-tag { color: var(--accent-2); background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.18); }
+
+    .card-title {
+      font-family: 'Ubuntu', sans-serif;
+      font-size: 1.65rem; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.2;
+    }
+    .card-desc {
+      color: var(--muted); font-size: 0.92rem; line-height: 1.65; font-weight: 300;
+    }
+
+    /* Feature pills */
+    .features { display: flex; flex-wrap: wrap; gap: 10px; }
+    .feat {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: #c8c6d8;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .card:hover .feat { background: rgba(255,255,255,0.06); }
+    .feat-icon { font-size: 0.95rem; }
+
+    /* CTA row */
+    .card-cta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 20px; border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .cta-label { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Ubuntu', sans-serif; font-weight: 600;
+      font-size: 0.88rem; letter-spacing: 0.02em;
+      padding: 10px 22px; border-radius: 100px; border: none; cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s, gap 0.25s;
+    }
+    .cta-btn:hover { transform: translateX(3px); gap: 12px; }
+    .card-cv .cta-btn { background: var(--accent-1); color: #fff; box-shadow: 0 4px 20px rgba(91,110,245,0.35); }
+    .card-cv .cta-btn:hover { box-shadow: 0 6px 28px rgba(91,110,245,0.5); }
+    .card-iv .cta-btn { background: var(--accent-2); color: #0a0a0f; box-shadow: 0 4px 20px rgba(245,166,35,0.3); }
+    .card-iv .cta-btn:hover { box-shadow: 0 6px 28px rgba(245,166,35,0.45); }
+
+    .arrow { transition: transform 0.25s; display: inline-block; }
+    .cta-btn:hover .arrow { transform: translateX(3px); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 820px) {
+      header { padding: 20px 24px; }
+      .cards { grid-template-columns: 1fr; padding: 12px 20px 48px; }
+      .hero { padding: 48px 20px 32px; }
+      .card { padding: 32px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-dot"></div>
+        Careerly
+      </div>
+      <div class="header-badge">AI-Powered Career Suite</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-eyebrow"><span></span> Your career, supercharged</div>
+      <h1>Land the job you<br><em>actually want</em></h1>
+      <p class="hero-sub">From crafting the perfect CV to acing the interview — AI handles the heavy lifting so you can focus on showing up.</p>
+    </section>
+
+    <main class="cards">
+
+      <!-- CV Card -->
+      <a class="card card-cv" href="careerly-app.html">
+        <div class="card-header">
+          <div class="icon-wrap">📄</div>
+          <span class="card-tag">CV Suite</span>
+        </div>
+
+        <div>
+          <div class="card-title">Detailed CV<br>Analysis</div>
+          <p class="card-desc" style="margin-top:10px;">Upload your CV and let AI dissect every line — uncovering what recruiters love and what's holding you back.</p>
+        </div>
+
+        <div class="features">
+          <div class="feat"><span class="feat-icon">🎯</span> CV Tailoring</div>
+          <div class="feat"><span class="feat-icon">🔍</span> Job Search Match</div>
+          <div class="feat"><span class="feat-icon">📊</span> Strength &amp; Weakness</div>
+          <div class="feat"><span class="feat-icon">💡</span> Smart Suggestions</div>
+          <div class="feat"><span class="feat-icon">✉️</span> Cover Letter Gen</div>
+        </div>
+
+        <div class="card-cta">
+          <span class="cta-label">Upload your CV to begin</span>
+          <button class="cta-btn">Analyse CV <span class="arrow">→</span></button>
+        </div>
+      </a>
+
+      <!-- Interview Card -->
+      <a class="card card-iv" href="mock-interview.html">
+        <div class="card-header">
+          <div class="icon-wrap">🎙️</div>
+          <span class="card-tag">Interview Prep</span>
+        </div>
+
+        <div>
+          <div class="card-title">Mock<br>Interview</div>
+          <p class="card-desc" style="margin-top:10px;">Practice with an AI interviewer that adapts to your role and gives you real-time feedback to sharpen your answers.</p>
+        </div>
+
+        <div class="features">
+          <div class="feat"><span class="feat-icon">💬</span> Text Interview</div>
+          <div class="feat"><span class="feat-icon">🎤</span> Voice Interview</div>
+          <div class="feat"><span class="feat-icon">📹</span> Webcam Session</div>
+          <div class="feat"><span class="feat-icon">📝</span> Real-time Feedback</div>
+          <div class="feat"><span class="feat-icon">🏆</span> Performance Score</div>
+        </div>
+
+        <div class="card-cta">
+          <span class="cta-label">Choose your interview mode</span>
+          <button class="cta-btn">Start Practice <span class="arrow">→</span></button>
+        </div>
+      </a>
+
+    </main>
+
+    <footer>© 2026 Careerly · Powered by AI · Built for ambitious professionals</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Python venv and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Environment / secrets
+.env
+
+# Editor/OS
+.vscode/
+.idea/
+*.log
+Thumbs.db
+*.tmp
+
+# Generated CV/job files
+jobs_*.json
+*_tailored.pdf
+*_tailored.docx
+

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Careerly - Your Career Companion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #0a0a0f;
+            --text-color: #f0eff5;
+            --card-bg: #111118;
+            --border-color: rgba(255,255,255,0.07);
+            --primary-color: #5b6ef5;
+            --secondary-color: #28c7a0;
+            --shadow: 0 4px 24px rgba(91,110,245,0.12);
+            --hover-shadow: 0 8px 40px rgba(91,110,245,0.22);
+            --success-color: #28c7a0;
+            --error-color: #f55050;
+            --warning-color: #f5a623;
+            --accent-gold: #f5a623;
+            --muted: #7a7990;
+            --surface-2: #16161f;
+        }
+
+        /* Dark theme kept same as base — app is always dark */
+        [data-theme="dark"] {
+            --bg-color: #0a0a0f;
+            --text-color: #f0eff5;
+            --card-bg: #111118;
+            --border-color: rgba(255,255,255,0.07);
+            --primary-color: #5b6ef5;
+            --secondary-color: #28c7a0;
+            --shadow: 0 4px 24px rgba(91,110,245,0.15);
+            --hover-shadow: 0 8px 40px rgba(91,110,245,0.25);
+        }
+
+        /* Noise texture */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+        }
+
+        /* Ambient blobs */
+        body::after {
+            content: '';
+            position: fixed; width: 520px; height: 520px;
+            border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0;
+            background: rgba(91,110,245,0.14);
+            top: -160px; right: -100px;
+            animation: blobDrift 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes blobDrift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(30px,25px) scale(1.07); }
+        }
+
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Header ── */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 44px;
+            padding: 20px 0 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--primary-color), #8a9bff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        .home-btn {
+            font-size: 0.85rem;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: 'Ubuntu', sans-serif;
+            transition: all 0.2s ease;
+        }
+        .home-btn:hover {
+            color: var(--text-color);
+            border-color: rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Theme toggle removed */
+
+        /* ── Upload Section ── */
+        .upload-section {
+            background: var(--card-bg);
+            padding: 36px 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            border: 1px dashed rgba(91,110,245,0.25);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            animation: fadeInUp 0.7s ease-out both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* top accent line */
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 40px; right: 40px; height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+            border-radius: 0 0 4px 4px;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .upload-section:hover {
+            border-color: rgba(91,110,245,0.45);
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-2px);
+        }
+
+        .upload-section:hover::before { opacity: 1; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .file-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .file-upload h2 {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-color);
+        }
+
+        .upload-btn {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(91,110,245,0.35);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(91,110,245,0.5);
+        }
+
+        .upload-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+            transition: left 0.5s;
+        }
+
+        .upload-btn:hover::before { left: 100%; }
+
+        .job-description-input {
+            width: 100%;
+            max-width: 640px;
+            min-height: 130px;
+            padding: 16px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 0.93rem;
+            background: var(--surface-2);
+            color: var(--text-color);
+            transition: all 0.25s ease;
+            resize: vertical;
+            font-family: 'Ubuntu', sans-serif;
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        .job-description-input::placeholder { color: var(--muted); }
+
+        .job-description-input:focus {
+            outline: none;
+            border-color: rgba(91,110,245,0.45);
+            box-shadow: 0 0 0 3px rgba(91,110,245,0.1), 0 4px 20px rgba(91,110,245,0.08);
+            background: #131320;
+        }
+
+        /* ── Action Buttons ── */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .action-btn {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+            min-width: 110px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 3px 14px rgba(91,110,245,0.3);
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.45s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 24px rgba(91,110,245,0.5);
+        }
+
+        .action-btn:hover::after { left: 160%; }
+
+        .action-btn.secondary {
+            background: transparent;
+            color: var(--secondary-color);
+            border: 1px solid rgba(40,199,160,0.3);
+            box-shadow: none;
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(40,199,160,0.1);
+            border-color: rgba(40,199,160,0.5);
+            box-shadow: 0 4px 20px rgba(40,199,160,0.2);
+        }
+
+        /* ── Results Section ── */
+        .results-section {
+            background: var(--card-bg);
+            padding: 32px 36px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            margin-top: 28px;
+            border: 1px solid var(--border-color);
+            display: none;
+            animation: fadeInUp 0.5s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .results-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 36px; right: 36px; height: 2px;
+            background: linear-gradient(90deg, var(--secondary-color), transparent);
+            border-radius: 0 0 4px 4px;
+        }
+
+        .results-section.active { display: block; }
+
+        .results-section h2 {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .result-item {
+            margin-bottom: 22px;
+            padding: 22px 24px;
+            background: var(--surface-2);
+            border-radius: 16px;
+            border-left: 3px solid var(--primary-color);
+            transition: border-color 0.2s;
+        }
+
+        .result-item:hover { border-left-color: var(--secondary-color); }
+
+        .result-title {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .result-content {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: #c8c6d8;
+            white-space: pre-wrap;
+            font-weight: 300;
+        }
+
+        .result-content a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .result-content a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        /* ── Loading ── */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 32px 20px;
+            color: var(--muted);
+        }
+
+        .loading.active { display: block; }
+
+        .spinner {
+            border: 2px solid rgba(255,255,255,0.06);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 14px;
+            box-shadow: 0 0 12px rgba(91,110,245,0.3);
+        }
+
+        .loading p {
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.04em;
+        }
+
+        @keyframes spin {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ── Status Messages ── */
+        .status-message {
+            padding: 13px 18px;
+            border-radius: 12px;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeInUp 0.3s ease both;
+        }
+
+        .status-message.success {
+            background: rgba(40,199,160,0.08);
+            border: 1px solid rgba(40,199,160,0.25);
+            color: var(--success-color);
+        }
+
+        .status-message.error {
+            background: rgba(245,80,80,0.08);
+            border: 1px solid rgba(245,80,80,0.25);
+            color: var(--error-color);
+        }
+
+        .status-message.warning {
+            background: rgba(245,166,35,0.08);
+            border: 1px solid rgba(245,166,35,0.25);
+            color: var(--warning-color);
+        }
+
+        /* tailor-btn inside results */
+        .tailor-btn {
+            margin-top: 6px;
+            padding: 6px 14px;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px rgba(91,110,245,0.3);
+        }
+
+        .tailor-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 18px rgba(91,110,245,0.5);
+        }
+
+        /* fileName span */
+        #fileName {
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--secondary-color) !important;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .container { padding: 18px 16px; }
+
+            .header {
+                flex-direction: column;
+                gap: 18px;
+                text-align: center;
+            }
+
+            .logo { font-size: 1.5rem; }
+
+            .upload-section { padding: 24px 20px; }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="logo">Careerly</h1>
+            <button type="button" class="home-btn" id="homeBtn">← Back to Home</button>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <div class="upload-area">
+                <div class="file-upload">
+                    <h2>Upload Your CV</h2>
+                    <input type="file" id="cvUpload" accept=".pdf,.doc,.docx" style="display: none;">
+                    <button type="button" class="upload-btn" id="chooseCvBtn">
+                        📄 Choose CV File
+                    </button>
+                    <span id="fileName" style="color: var(--secondary-color);"></span>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px; width: 100%; align-items: center;">
+                    <textarea class="job-description-input" placeholder="Enter job title and paste the complete job description here..." id="jobDescription"></textarea>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="action-btn" onclick="tailorCV()">
+                        ✂️ Tailor CV
+                    </button>
+                    <button type="button" class="action-btn" onclick="generateCoverLetter()">
+                        📝 Cover Letter
+                    </button>
+                    <button type="button" class="action-btn" onclick="scrapeJobs()">
+                        🔍 Find Jobs
+                    </button>
+                    <button type="button" class="action-btn secondary" onclick="analyzeStrengths()">
+                        📊 Analysis
+                    </button>
+                    <button type="button" class="action-btn secondary" onclick="suggestCourses()">
+                        📚 Courses
+                    </button>
+                    <button type="button" class="action-btn secondary" onclick="weeklyPlan()">
+                        📅 Learning Plan
+                    </button>
+                    <button type="button" class="action-btn secondary" onclick="careerRoadmap()">
+                        🗺️ Career Roadmap
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your request...</p>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessages"></div>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <h2>Results</h2>
+            <div id="resultsContent"></div>
+        </section>
+    </div>
+
+    <script>
+        // API base: when opened via Live Server (e.g. port 5500) call Flask on 5000; when on Flask use same origin
+        const API_BASE = (window.location.port === '5000') ? '' : 'http://127.0.0.1:5000';
+        const HOME_URL = (window.location.port === '5000') ? '/home' : 'index (3).html';
+
+        const homeBtn = document.getElementById('homeBtn');
+        if (homeBtn) {
+            homeBtn.addEventListener('click', () => {
+                window.location.href = HOME_URL;
+            });
+        }
+
+        // Global variables
+        let uploadedCVPath = null;
+        let uploadedCVFilename = null;
+
+        // File Upload Functionality — prevent any form submit / page refresh
+        document.getElementById('chooseCvBtn').addEventListener('click', function(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            document.getElementById('cvUpload').click();
+            return false;
+        });
+
+        document.getElementById('cvUpload').addEventListener('change', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const fileName = document.getElementById('fileName');
+            const input = e.target;
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.style.color = 'var(--primary-color)';
+                uploadCV(file, input);
+            } else {
+                fileName.textContent = '';
+            }
+            return false;
+        });
+
+        // API Functions
+        async function uploadCV(file, fileInput) {
+            const formData = new FormData();
+            formData.append('cv_file', file);
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/upload-cv', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    uploadedCVPath = result.filepath;
+                    uploadedCVFilename = result.filename;
+                    console.log('CV uploaded successfully:', { uploadedCVPath, uploadedCVFilename });
+                    showStatus('CV uploaded successfully!', 'success');
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Upload failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+                if (fileInput) fileInput.value = '';
+            }
+        }
+
+        async function tailorCV() {
+            if (!validateInputs()) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/tailor-cv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_path: uploadedCVPath,
+                        job_description: document.getElementById('jobDescription').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('CV tailored successfully! Downloading...', 'success');
+                    
+                    // Automatically download the tailored CV (Word document)
+                    if (result.download_url) {
+                        const link = document.createElement('a');
+                        link.href = API_BASE ? (API_BASE + result.download_url) : result.download_url;
+                        link.download = 'tailored_cv.docx';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    }
+                    
+                    displayResults({ 'Tailored CV': result.structured_cv });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('CV tailoring failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function generateCoverLetter() {
+            if (!validateInputs()) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/generate-cover-letter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_path: uploadedCVPath,
+                        job_description: document.getElementById('jobDescription').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Cover letter generated successfully!', 'success');
+                    displayResults({ 'Cover Letter': result.cover_letter });
+
+                    // Auto-download cover letter as a .txt file
+                    const text = (result.cover_letter || '').toString();
+                    if (text.trim()) {
+                        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'cover_letter.txt';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Cover letter generation failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function scrapeJobs() {
+            const jobDescription = document.getElementById('jobDescription').value;
+            if (!jobDescription.trim()) {
+                showStatus('Please enter a job description', 'warning');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/scrape-jobs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        job_description: jobDescription,
+                        location: 'Pakistan'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus(`Found ${result.total_jobs} jobs!`, 'success');
+                    displayResults({ 'Job Search Results': result });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Job scraping failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function analyzeStrengths() {
+            if (!validateInputs()) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/analyze-strengths-weaknesses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_path: uploadedCVPath,
+                        job_description: document.getElementById('jobDescription').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Analysis completed successfully!', 'success');
+                    displayResults({ 'Strengths & Weaknesses Analysis': result.analysis });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Analysis failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function suggestCourses() {
+            if (!validateInputs()) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/suggest-courses', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_path: uploadedCVPath,
+                        job_description: document.getElementById('jobDescription').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Course suggestions generated successfully!', 'success');
+                    displayResults({ 'Recommended Courses': result.courses });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Course suggestions failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function weeklyPlan() {
+            if (!validateInputs()) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/weekly-learning-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv_path: uploadedCVPath,
+                        job_description: document.getElementById('jobDescription').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Weekly learning plan generated successfully!', 'success');
+                    displayResults({ 'Weekly Learning Plan': result.plan });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Learning plan generation failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function careerRoadmap() {
+            const jobDescription = document.getElementById('jobDescription').value;
+            if (!jobDescription.trim()) {
+                showStatus('Please enter a job description', 'warning');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                const response = await fetch(API_BASE + '/api/career-roadmap', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        job_description: jobDescription,
+                        years: 3
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Career roadmap generated successfully!', 'success');
+                    displayResults({ 'Career Roadmap': result.roadmap });
+                } else {
+                    showStatus(result.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Career roadmap generation failed: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Utility Functions
+        function validateInputs() {
+            if (!uploadedCVPath) {
+                showStatus('Please upload a CV first', 'warning');
+                return false;
+            }
+            
+            const jobDescription = document.getElementById('jobDescription').value;
+            if (!jobDescription.trim()) {
+                showStatus('Please enter a job description', 'warning');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('active');
+            } else {
+                loading.classList.remove('active');
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessages');
+            const statusElement = document.createElement('div');
+            statusElement.className = `status-message ${type}`;
+            statusElement.textContent = message;
+            
+            statusDiv.appendChild(statusElement);
+            
+            // Remove status message after 5 seconds
+            setTimeout(() => {
+                statusElement.remove();
+            }, 5000);
+        }
+
+        function displayResults(results) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            resultsContent.innerHTML = '';
+            
+            for (const [title, content] of Object.entries(results)) {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item fade-in';
+                
+                const resultTitle = document.createElement('div');
+                resultTitle.className = 'result-title';
+                resultTitle.textContent = title;
+                
+                const resultContentDiv = document.createElement('div');
+                resultContentDiv.className = 'result-content';
+                
+                if (typeof content === 'object') {
+                    if (content.jobs) {
+                        // Handle job results with clickable links
+                        let jobsHtml = `Found ${content.total_jobs} jobs:\n\n`;
+                        content.jobs.forEach((job, index) => {
+                            jobsHtml += `${index + 1}. ${job.title}\n`;
+                            jobsHtml += `   Source: ${job.source}\n`;
+                            jobsHtml += `   Link: <a href="${job.link}" target="_blank">${job.link}</a>\n`;
+                            jobsHtml += `   <button type="button" class="tailor-btn" onclick="tailorCVForJob('${job.title}', '${job.link}')" style="margin-top: 5px; padding: 5px 10px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">🎯 Tailor CV for this job</button>\n\n`;
+                        });
+                        resultContentDiv.innerHTML = jobsHtml;
+                    } else {
+                        resultContentDiv.textContent = JSON.stringify(content, null, 2);
+                    }
+                } else {
+                    // Clean up text content - remove asterisks and clean formatting
+                    let cleanContent = content.toString()
+                        .replace(/\*/g, '') // Remove asterisks
+                        .replace(/\n\s*\n/g, '\n\n') // Clean up multiple newlines
+                        .trim();
+                    
+                    // Make URLs clickable
+                    cleanContent = cleanContent.replace(
+                        /(https?:\/\/[^\s]+)/g, 
+                        '<a href="$1" target="_blank">$1</a>'
+                    );
+                    
+                    resultContentDiv.innerHTML = cleanContent;
+                }
+                
+                resultItem.appendChild(resultTitle);
+                resultItem.appendChild(resultContentDiv);
+                resultsContent.appendChild(resultItem);
+            }
+            
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function tailorCVForJob(jobTitle, jobLink) {
+            const jobDescription = document.getElementById('jobDescription').value;
+            
+            console.log('tailorCVForJob called with:', { jobTitle, jobLink, uploadedCVPath, jobDescription });
+            
+            if (!uploadedCVPath) {
+                showStatus('Please upload a CV first', 'warning');
+                return;
+            }
+            
+            if (!jobDescription.trim()) {
+                showStatus('Please enter a job description first', 'warning');
+                return;
+            }
+            
+            showLoading(true);
+            showStatus('Tailoring CV for this specific job...', 'success');
+            
+            const formData = new FormData();
+            formData.append('cv_path', uploadedCVPath);
+            formData.append('job_description', jobDescription);
+            formData.append('job_title', jobTitle);
+            formData.append('job_link', jobLink);
+            
+            console.log('Sending FormData:', {
+                cv_path: uploadedCVPath,
+                job_description: jobDescription,
+                job_title: jobTitle,
+                job_link: jobLink
+            });
+            
+            try {
+                const response = await fetch(API_BASE + '/api/tailor-cv', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                console.log('Response received:', result);
+                
+                if (result.success) {
+                    showStatus('CV tailored successfully! Downloading...', 'success');
+                    
+                    // Automatically download the tailored CV (full URL when using Live Server)
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = API_BASE ? (API_BASE + result.download_url) : result.download_url;
+                    downloadLink.download = `tailored_cv_${jobTitle.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    
+                    showStatus('CV tailored and downloaded for: ' + jobTitle, 'success');
+                } else {
+                    showStatus('Error tailoring CV: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error in tailorCVForJob:', error);
+                showStatus('Error tailoring CV: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Check API health on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(API_BASE + '/api/health');
+                const result = await response.json();
+                if (result.status === 'healthy') {
+                    showStatus('Connected to Careerly API', 'success');
+                }
+            } catch (error) {
+                showStatus('Cannot connect to API. Make sure the Flask backend is running on port 5000.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
