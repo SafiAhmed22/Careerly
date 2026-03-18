@@ -79,7 +79,7 @@ def serve_signup():
     with open('signup.html', 'r', encoding='utf-8') as f:
         return f.read()
 
-
+#Contains both modules
 @app.route('/home')
 def serve_home():
     """Serve the main landing (index 3) after login — CV vs Mock Interview."""
