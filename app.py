@@ -14,6 +14,7 @@ from main import CareerAutomationSystem
 from phase3 import VoiceProcessor
 import auth
 
+#create env file
 load_dotenv()
 
 app = Flask(__name__)
