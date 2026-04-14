@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
-
+#This includes the main workflow
 class CareerAutomationSystem:
     """
     Complete career automation system that integrates all agents:
