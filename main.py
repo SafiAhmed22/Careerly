@@ -8,7 +8,7 @@ from datetime import datetime
 from urllib.parse import urljoin, quote, urlparse
 import urllib.parse
 
-# Document processing
+# Document processing (It can process both pdf or word)
 from docx import Document
 import PyPDF2
 
